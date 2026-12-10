@@ -80,8 +80,13 @@
             <h2>Equipment requirements</h2>
             <p>Plan one continuous job such as air compression, cold-storage pre-cooling, fleet charging, or pumping. Enter only hours approved for that equipment.</p>
             <details class="assistant">
-              <summary>Describe the job with Gemini</summary>
+              <summary>Extract equipment requirements with Gemini</summary>
               <p id="gemini-status" role="status"></p>
+              <div class="button-group" aria-label="Example requests">
+                <button type="button" class="secondary compact" data-equipment-example="chiller">Warehouse chiller</button>
+                <button type="button" class="secondary compact" data-equipment-example="compressor">Air compressor</button>
+                <button type="button" class="secondary compact" data-equipment-example="charger">Fleet charger</button>
+              </div>
               <label>Operating request<textarea id="request" maxlength="1200" rows="4">Run a 25 kW air compressor for four consecutive hours. It usually starts at 17:00. The approved operating window is 07:00 to 21:00.</textarea></label>
               <button id="interpret" type="button" class="secondary" disabled>Extract constraints</button>
             </details>

@@ -801,6 +801,25 @@ mode.addEventListener('change', () => {
   compare();
 });
 
+const equipmentExamples = {
+  chiller: ['Warehouse chiller', 'Run a 40 kW warehouse chiller for two consecutive hours. Its usual start is 18:00. It may start from 10:00 and must finish by 22:00.'],
+  compressor: ['Air compressor', 'Run a 25 kW air compressor for four consecutive hours. It usually starts at 17:00. The approved operating window is 07:00 to 21:00.'],
+  charger: ['Fleet charger', 'Run a 30 kW fleet charger for three consecutive hours. The usual start is 17:00. It can start at 11:00 or later and must finish by 21:00.'],
+};
+document.querySelectorAll('[data-equipment-example]').forEach(button => {
+  button.addEventListener('click', () => {
+    const [name, prompt] = equipmentExamples[button.dataset.equipmentExample];
+    $('#request').value = prompt;
+    form.elements.namedItem('name').value = name;
+    formVersion++;
+    clearSchedule();
+    resetLiveResult();
+    clearCarbonComparison();
+    $('#gemini-status').textContent = 'Example loaded. Edit it or select Extract constraints.';
+    $('#request').focus();
+  });
+});
+
 interpret.addEventListener('click', async () => {
   if (pending) return;
   const text = $('#request').value.trim();

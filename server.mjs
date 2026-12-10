@@ -46,27 +46,39 @@ const fields = {
 };
 
 async function gemini(request, instructions, schema) {
-  const requestGemini = vertexProject ? googleRequest : fetch;
   const modelPath = encodeURIComponent(model);
-  const response = await requestGemini(vertexProject ?
-    `https://aiplatform.googleapis.com/v1/projects/${encodeURIComponent(vertexProject)}/locations/global/publishers/google/models/${modelPath}:generateContent` :
-    `https://generativelanguage.googleapis.com/v1beta/models/${modelPath}:generateContent`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...(vertexProject ? {} : { 'x-goog-api-key': apiKey }) },
-      signal: AbortSignal.timeout(15000),
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: instructions }] },
-        contents: [{ role: 'user', parts: [{ text: request }] }],
-        generationConfig: {
-          responseMimeType: 'application/json',
-          responseJsonSchema: schema,
-          ...(publicDemo ? { maxOutputTokens: 2048 } : {}),
-        },
-      }),
-    },
-  );
-  if (!response.ok) throw new Error(`Gemini returned HTTP ${response.status}. The manual form is available.`);
+  const signal = AbortSignal.timeout(15000);
+  const payload = {
+    method: 'POST',
+    signal,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: instructions }] },
+      contents: [{ role: 'user', parts: [{ text: request }] }],
+      generationConfig: { responseMimeType: 'application/json', responseJsonSchema: schema,
+        ...(publicDemo ? { maxOutputTokens: 2048 } : {}) },
+    }),
+  };
+  const requestWithKey = () => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelPath}:generateContent`, {
+    ...payload, headers: { ...payload.headers, 'x-goog-api-key': apiKey },
+  });
+  let response = vertexProject ? await googleRequest(
+    `https://aiplatform.googleapis.com/v1/projects/${encodeURIComponent(vertexProject)}/locations/global/publishers/google/models/${modelPath}:generateContent`,
+    payload,
+  ) : await requestWithKey();
+  if (!response.ok && vertexProject) {
+    const { error } = await response.json().catch(() => ({}));
+    const reason = error?.details?.find(detail => detail['@type'] === 'type.googleapis.com/google.rpc.ErrorInfo')?.reason;
+    const billingEligibility = typeof error?.message === 'string' && /eligible paid billing|billing.*enabled/i.test(error.message);
+    console.warn(JSON.stringify({ event: 'vertex_request_failed', status: response.status, reason, billingEligibility }));
+    if (publicDemo && apiKey && response.status === 403 && billingEligibility) {
+      response = await requestWithKey();
+      console.info(JSON.stringify({ event: 'gemini_api_fallback', status: response.status }));
+    }
+  }
+  if (!response.ok) throw new Error(response.status === 403 ?
+    'Gemini returned HTTP 403. Model access is unavailable for this request. Enter the requirements manually.' :
+    `Gemini returned HTTP ${response.status}. The manual form is available.`);
   const data = await response.json();
   return JSON.parse(data.candidates?.[0]?.content?.parts?.find(part => !part.thought && part.text)?.text ?? '{}');
 }
@@ -76,7 +88,10 @@ const nullableSchema = definitions => ({ type: 'object',
   required: Object.keys(definitions),
 });
 async function interpret(request) {
-  const input = await gemini(request, 'Extract only explicitly provided constraints for one continuous same-day job. Return exact whole-hour times as integer hours on the 24-hour clock, for example 17:00 is 17. Leave missing, ambiguous or unsupported fields null. Never invent values.', nullableSchema(fields));
+  const constraints = Object.fromEntries(Object.entries(fields).map(([key, { type }]) => [key, { type }]));
+  const input = await gemini(request,
+    'Extract the explicitly supplied power in kW, duration in hours, earliest start, latest finish and usual start for one continuous same-day equipment run. Return exact clock times as integer hours, e.g. 18:00 = 18. Use null for missing or ambiguous values.',
+    nullableSchema(constraints));
   schedule(input);
   return input;
 }
