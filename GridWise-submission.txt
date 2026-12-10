@@ -1,0 +1,33 @@
+GRIDWISE AI
+AI Kasthiram | Sustainability
+Submission copy and handoff
+
+PROJECT SUMMARY
+GridWise AI helps Sri Lankan campus facilities managers decide when to operate flexible equipment. The prototype compares feasible times for a water-pumping job under operator-specified constraints. Gemini turns a natural-language request into a structured form for review. A deterministic scheduler ranks every permitted continuous run and compares it with the usual schedule.
+
+SUSTAINABILITY AND ADOPTION
+The starting use case is a campus pump with enough water storage to allow a schedule change. A 25 kW pump running for four hours uses 100 kWh either way. In the illustrative profile, the recommended run from 11:00 to 15:00 lowers modelled electricity-related CO₂ from 70.00 to 32.75 kg. This is a simulated result. A pilot would ask facilities staff to verify safe tank reserves, equipment availability, authority to reschedule and operating deadlines before testing deployment.
+
+DATA AND VALIDATION
+The December 2024 PUCSL dispatch report yielded 744 hourly fossil-share values. A previous-day baseline selected on December 17–23 scored 5.80 percentage points MAE and 7.29 percentage points RMSE on December 24–30. In the December 31 replay, the forecast suggests that shifting the example pump run would reduce fossil-weighted electricity use by 2.29 kWh. The observed shares imply an 8.98 kWh increase. The interface shows both results. Fossil-weighted electricity is a generation-mix exposure proxy. Forecast performance beyond this month, reporting latency and operational emissions effects need further validation.
+
+GOOGLE AI AND RESPONSIBLE USE
+Gemini 3.5 Flash-Lite converts the operator’s description into power, duration, earliest start, latest finish and usual start. GridWise validates the structured response before showing the form. The operator reviews the values and requests the comparison. A live test returned all five expected constraints and a deliberately incomplete request was rejected. Numerical estimates come from the deterministic scheduler. The prototype provides recommendations for operator review and has no connection to equipment controls.
+
+DISTINCTIVE WORKFLOW
+The prototype combines Sri Lankan dispatch records, a local facilities scheduling decision, and a comparison of the same historical recommendation under forecast and observed electricity mixes. It demonstrates where a recommendation can fail and gives the operator a concrete result to review.
+
+AI TOOLS USED
+OpenAI Codex assisted with research, implementation, test automation and submission preparation. Google's Gemini API with Gemini 3.5 Flash-Lite powers natural-language constraint extraction. Add any other AI tools used by the team before submitting.
+
+WHAT TO SUBMIT
+1. Fill in the official submission template using the text above. The public page confirms the template, code, and a short demo video. Signed-in field labels, video limits, and accepted URL/file formats still need to be checked in the team portal.
+2. Attach GridWise-source.zip if files are accepted. If the portal requires a repository URL, publish the archive contents to the team's repository and verify its reviewer permissions. The source package omits the local credential file.
+3. Attach the demo video if files are accepted. If a video URL is required, upload it using the team's account and verify reviewer access. Use the video's captioned walkthrough as the demo.
+4. Enter the registered team name and member details in the portal, confirm the competition's prior-work rules, and submit through the registered team account. This prototype was built from the new brief and a separately retrieved dispatch report. StoryDash informed the background research.
+5. The public deadline is Thursday, December 10, 2026 at 23:59 Sri Lanka time. Confirm the portal status and save its submission receipt.
+
+SOURCES
+Official competition page: https://hack.devfest.lk/
+PUCSL source workbook: https://www.pucsl.gov.lk/wp-content/uploads/2025/01/15-Minutes-Report-Dec-2024-31.xlsx
+Workbook SHA-256: 73BEC1C6262C55F9F90A7DC251DA5C34461759C8A33B201F5CCACDEA6CEB69CB

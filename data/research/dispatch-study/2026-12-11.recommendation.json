@@ -1,0 +1,27 @@
+{
+  "loggedAt": "2026-12-10T12:20:04.4310445+00:00",
+  "date": "2026-12-11",
+  "models": {
+    "hourly": {
+      "date": "2026-12-11",
+      "start": 7,
+      "forecastChangeKwh": -7.028315071183918
+    },
+    "direct": {
+      "date": "2026-12-11",
+      "start": 7,
+      "forecastChangeKwh": -5.523616499138595
+    }
+  },
+  "status": "issued",
+  "trainingReportSha256": "A0AB4DF04C75A6599780661723DC6CD809142856A7EE793E40E89AB00A78623F",
+  "capture": {
+    "request": "https://explore.developing-country.org/api/tables/electricity-generation-quarter-hourly.csv?report_date=2026-12-09,2026-12-08,2026-12-07,2026-12-06,2026-12-05,2026-12-04,2026-12-03",
+    "capturedAt": "2026-12-10T17:50:00.8404087+05:30",
+    "date": "2026-12-11",
+    "sha256": "394569265CA65E878D06710439EE61A4EFFD0E45F6B16432E8C5E11B9DE4448F",
+    "cutoff": "2026-12-10T18:00:00+05:30"
+  },
+  "cutoff": "2026-12-10T18:00:00.0000000+05:30",
+  "reason": null
+}

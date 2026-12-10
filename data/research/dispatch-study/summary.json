@@ -1,0 +1,44 @@
+{
+  "scoredDays": 0,
+  "results": {
+    "allLogged": {
+      "models": {
+        "direct": {
+          "meanObservedChangeKwh": null,
+          "missedOpportunityDays": 0,
+          "meanRegretKwh": null,
+          "harmfulShifts": 0,
+          "missedAtLeast4KwhDays": 0
+        },
+        "hourly": {
+          "meanObservedChangeKwh": null,
+          "missedOpportunityDays": 0,
+          "meanRegretKwh": null,
+          "harmfulShifts": 0,
+          "missedAtLeast4KwhDays": 0
+        }
+      },
+      "scoredDays": 0
+    },
+    "modelIssued": {
+      "models": {
+        "direct": {
+          "meanObservedChangeKwh": null,
+          "missedOpportunityDays": 0,
+          "meanRegretKwh": null,
+          "harmfulShifts": 0,
+          "missedAtLeast4KwhDays": 0
+        },
+        "hourly": {
+          "meanObservedChangeKwh": null,
+          "missedOpportunityDays": 0,
+          "meanRegretKwh": null,
+          "harmfulShifts": 0,
+          "missedAtLeast4KwhDays": 0
+        }
+      },
+      "scoredDays": 0
+    }
+  },
+  "loggedDays": 1
+}

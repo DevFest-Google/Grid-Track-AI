@@ -1,0 +1,142 @@
+{
+  "source": "National System Operator (Private) Limited via developing-country.org",
+  "sourcePage": "https://developing-country.org/data/electricity-generation-quarter-hourly",
+  "inputSha256": "FAF3D8EB6540C22792F6D1713B1FB8C9F6D1A37374AE1AFFF8245C9CED272E6C",
+  "dateFilter": "report_date=2026-11-08 through 2026-12-08, inclusive, comma-separated",
+  "availabilityAudit": "NSO export provides observation clocks; PUCSL primary records expose reportTimestamp, plant ID and MW. No per-profile publication timestamps were found. The NSO distributor snapshot metadata was refreshed after the decision cutoffs.",
+  "targetPeriod": "2026-11-25 through 2026-12-08",
+  "cutoff": "18:00 Sri Lanka time on the preceding day",
+  "timestampConvention": "Treat NSO clock values as SLST and interval-ending, consistent with prior PUCSL scoring. Use actual readings from 07:15 through 21:00. Exclude battery power, keep signed net wind and normalize negligible non-wind negative roundoff to zero.",
+  "job": {
+    "durationHours": 4,
+    "latestFinishHour": 21,
+    "usualStartHour": 17,
+    "powerKw": 25,
+    "earliestStartHour": 7
+  },
+  "verifiedModelDays": 0,
+  "holdFallback": {
+    "meanObservedChangeKwh": 0,
+    "harmfulShifts": 0,
+    "totalMissedOpportunityKwh": 190.67990397910074,
+    "meanMissedOpportunityKwh": 13.619993141364338,
+    "missedOpportunityDays": 13,
+    "days": 14,
+    "shifts": 0,
+    "missedAtLeast4KwhDays": 13
+  },
+  "observedDays": [
+    {
+      "date": "2026-11-25",
+      "cutoffSlst": "2026-11-24T18:00:00+05:30",
+      "bestObservedStartHour": 9,
+      "usualCostKwh": 42.14377639442809,
+      "bestCostKwh": 25.87510866515072,
+      "missedOpportunityKwh": 16.268667729277368
+    },
+    {
+      "date": "2026-11-26",
+      "cutoffSlst": "2026-11-25T18:00:00+05:30",
+      "bestObservedStartHour": 10,
+      "usualCostKwh": 41.03304404718753,
+      "bestCostKwh": 21.37934433398557,
+      "missedOpportunityKwh": 19.65369971320196
+    },
+    {
+      "date": "2026-11-27",
+      "cutoffSlst": "2026-11-26T18:00:00+05:30",
+      "bestObservedStartHour": 8,
+      "usualCostKwh": 42.36635674698292,
+      "bestCostKwh": 22.682975935603825,
+      "missedOpportunityKwh": 19.6833808113791
+    },
+    {
+      "date": "2026-11-28",
+      "cutoffSlst": "2026-11-27T18:00:00+05:30",
+      "bestObservedStartHour": 7,
+      "usualCostKwh": 41.01978521067959,
+      "bestCostKwh": 27.633652114587754,
+      "missedOpportunityKwh": 13.38613309609184
+    },
+    {
+      "date": "2026-11-29",
+      "cutoffSlst": "2026-11-28T18:00:00+05:30",
+      "bestObservedStartHour": 17,
+      "usualCostKwh": 38.00456621471561,
+      "bestCostKwh": 38.00456621471561,
+      "missedOpportunityKwh": 0.0
+    },
+    {
+      "date": "2026-11-30",
+      "cutoffSlst": "2026-11-29T18:00:00+05:30",
+      "bestObservedStartHour": 7,
+      "usualCostKwh": 44.25995665238158,
+      "bestCostKwh": 35.19049226586387,
+      "missedOpportunityKwh": 9.069464386517716
+    },
+    {
+      "date": "2026-12-01",
+      "cutoffSlst": "2026-11-30T18:00:00+05:30",
+      "bestObservedStartHour": 7,
+      "usualCostKwh": 45.08148500882635,
+      "bestCostKwh": 30.718639968977552,
+      "missedOpportunityKwh": 14.362845039848796
+    },
+    {
+      "date": "2026-12-02",
+      "cutoffSlst": "2026-12-01T18:00:00+05:30",
+      "bestObservedStartHour": 8,
+      "usualCostKwh": 42.80194048437057,
+      "bestCostKwh": 26.907959872480276,
+      "missedOpportunityKwh": 15.893980611890292
+    },
+    {
+      "date": "2026-12-03",
+      "cutoffSlst": "2026-12-02T18:00:00+05:30",
+      "bestObservedStartHour": 9,
+      "usualCostKwh": 42.73106876640469,
+      "bestCostKwh": 27.745828608279876,
+      "missedOpportunityKwh": 14.985240158124814
+    },
+    {
+      "date": "2026-12-04",
+      "cutoffSlst": "2026-12-03T18:00:00+05:30",
+      "bestObservedStartHour": 10,
+      "usualCostKwh": 44.644860272744864,
+      "bestCostKwh": 30.827292499822974,
+      "missedOpportunityKwh": 13.81756777292189
+    },
+    {
+      "date": "2026-12-05",
+      "cutoffSlst": "2026-12-04T18:00:00+05:30",
+      "bestObservedStartHour": 9,
+      "usualCostKwh": 42.95965447753394,
+      "bestCostKwh": 28.055660103282822,
+      "missedOpportunityKwh": 14.903994374251116
+    },
+    {
+      "date": "2026-12-06",
+      "cutoffSlst": "2026-12-05T18:00:00+05:30",
+      "bestObservedStartHour": 9,
+      "usualCostKwh": 41.38294778232622,
+      "bestCostKwh": 25.333992268415876,
+      "missedOpportunityKwh": 16.048955513910343
+    },
+    {
+      "date": "2026-12-07",
+      "cutoffSlst": "2026-12-06T18:00:00+05:30",
+      "bestObservedStartHour": 7,
+      "usualCostKwh": 46.2488950271067,
+      "bestCostKwh": 32.417847759197805,
+      "missedOpportunityKwh": 13.831047267908893
+    },
+    {
+      "date": "2026-12-08",
+      "cutoffSlst": "2026-12-07T18:00:00+05:30",
+      "bestObservedStartHour": 7,
+      "usualCostKwh": 44.22190879543301,
+      "bestCostKwh": 35.446981291656385,
+      "missedOpportunityKwh": 8.774927503776624
+    }
+  ]
+}

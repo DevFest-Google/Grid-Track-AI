@@ -1,0 +1,6 @@
+.env
+data/operations-local.json*
+*.xlsx
+GridWise-demo.webm
+GridWise-source.zip
+data/research/dispatch-study/*.csv

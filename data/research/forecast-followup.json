@@ -1,0 +1,3049 @@
+{
+  "marchSource": "https://www.pucsl.gov.lk/wp-content/uploads/2025/03/15-Minutes-Report-Mar-2025-_web-upload-2.xlsx",
+  "independentDispatchDays": 18,
+  "decisionCutoff": "18:00 Sri Lanka time on the day before operation; release timestamps unverified.",
+  "thresholdPp": 4,
+  "validation": {
+    "days": 30,
+    "first": "2024-12-01",
+    "last": "2024-12-30",
+    "maePp": 5.231347795833332,
+    "observedChangeKwh": -3.374626116666667,
+    "regretKwh": 3.305560541666666,
+    "shifted": 16,
+    "improved": 13,
+    "worsened": 3
+  },
+  "januaryFebruary": [
+    {
+      "name": "Previous day comparator",
+      "days": 52,
+      "first": "2025-01-01",
+      "last": "2025-02-24",
+      "maePp": 4.855577040865383,
+      "observedChangeKwh": -0.30577704807692424,
+      "regretKwh": 1.3714793509615377,
+      "shifted": 26,
+      "improved": 13,
+      "worsened": 13
+    },
+    {
+      "name": "Two-day persistence",
+      "days": 52,
+      "first": "2025-01-01",
+      "last": "2025-02-24",
+      "maePp": 5.849754153846154,
+      "observedChangeKwh": 0.15395032211538465,
+      "regretKwh": 1.8312067211538465,
+      "shifted": 26,
+      "improved": 12,
+      "worsened": 14
+    },
+    {
+      "name": "Calendar + two-day dispatch",
+      "days": 52,
+      "first": "2025-01-01",
+      "last": "2025-02-24",
+      "maePp": 5.863120479910558,
+      "observedChangeKwh": -0.1316521778846153,
+      "regretKwh": 1.5456042211538468,
+      "shifted": 18,
+      "improved": 8,
+      "worsened": 10
+    },
+    {
+      "name": "Calendar only",
+      "days": 52,
+      "first": "2025-01-01",
+      "last": "2025-02-24",
+      "maePp": 9.449287077658864,
+      "observedChangeKwh": 0,
+      "regretKwh": 1.6772563990384621,
+      "shifted": 0,
+      "improved": 0,
+      "worsened": 0
+    },
+    {
+      "name": "Conservative agreement",
+      "days": 52,
+      "first": "2025-01-01",
+      "last": "2025-02-24",
+      "maePp": 5.849754153846154,
+      "observedChangeKwh": -0.3690665576923078,
+      "regretKwh": 1.3081898413461548,
+      "shifted": 4,
+      "improved": 4,
+      "worsened": 0
+    }
+  ],
+  "march": [
+    {
+      "name": "Previous day comparator",
+      "days": 12,
+      "first": "2025-03-07",
+      "last": "2025-03-18",
+      "maePp": 5.878475420138888,
+      "observedChangeKwh": 2.3038197500000006,
+      "regretKwh": 2.905957479166668,
+      "shifted": 5,
+      "improved": 1,
+      "worsened": 4
+    },
+    {
+      "name": "Two-day persistence",
+      "days": 12,
+      "first": "2025-03-07",
+      "last": "2025-03-18",
+      "maePp": 5.800808013888889,
+      "observedChangeKwh": 1.426072041666665,
+      "regretKwh": 2.028209770833332,
+      "shifted": 4,
+      "improved": 1,
+      "worsened": 3
+    },
+    {
+      "name": "Calendar + two-day dispatch",
+      "days": 12,
+      "first": "2025-03-07",
+      "last": "2025-03-18",
+      "maePp": 6.563610765669426,
+      "observedChangeKwh": 0.6950125416666655,
+      "regretKwh": 1.297150270833333,
+      "shifted": 1,
+      "improved": 0,
+      "worsened": 1
+    },
+    {
+      "name": "Calendar only",
+      "days": 12,
+      "first": "2025-03-07",
+      "last": "2025-03-18",
+      "maePp": 20.17692169270765,
+      "observedChangeKwh": 0,
+      "regretKwh": 0.6021377291666674,
+      "shifted": 0,
+      "improved": 0,
+      "worsened": 0
+    },
+    {
+      "name": "Conservative agreement",
+      "days": 12,
+      "first": "2025-03-07",
+      "last": "2025-03-18",
+      "maePp": 5.800808013888889,
+      "observedChangeKwh": 0,
+      "regretKwh": 0.6021377291666674,
+      "shifted": 0,
+      "improved": 0,
+      "worsened": 0
+    }
+  ],
+  "availabilityStress": [
+    {
+      "name": "Calendar + two-day dispatch",
+      "days": 7,
+      "first": "2025-03-12",
+      "last": "2025-03-18",
+      "maePp": 6.619780518272063,
+      "observedChangeKwh": 1.1914500714285694,
+      "regretKwh": 2.220764357142857,
+      "shifted": 1,
+      "improved": 0,
+      "worsened": 1
+    },
+    {
+      "name": "Calendar + seven-day dispatch",
+      "days": 7,
+      "first": "2025-03-12",
+      "last": "2025-03-18",
+      "maePp": 6.465577228762842,
+      "observedChangeKwh": 0,
+      "regretKwh": 1.0293142857142874,
+      "shifted": 0,
+      "improved": 0,
+      "worsened": 0
+    },
+    {
+      "name": "Calendar only",
+      "days": 7,
+      "first": "2025-03-12",
+      "last": "2025-03-18",
+      "maePp": 18.362404291666827,
+      "observedChangeKwh": 0,
+      "regretKwh": 1.0293142857142874,
+      "shifted": 0,
+      "improved": 0,
+      "worsened": 0
+    }
+  ],
+  "failureDiagnostics": {
+    "shifted": 5,
+    "harmful": 4,
+    "harmfulShiftMAE": 7.510530937499999,
+    "overallMAE": 5.878475420138888,
+    "meanCandidateUnderestimateKwh": 8.529489750000005,
+    "meanUsualOverestimateKwh": 0.2916389375000037,
+    "worst": [
+      {
+        "date": "2025-03-14",
+        "start": 11,
+        "estimate": -0.8887827500000114,
+        "change": 13.363377499999999,
+        "regret": 13.363377500000006,
+        "maePp": 11.397177499999998,
+        "usualError": -7.307917000000003,
+        "candidateError": -21.560077250000013
+      },
+      {
+        "date": "2025-03-16",
+        "start": 11,
+        "estimate": -5.736004999999999,
+        "change": 12.55066575,
+        "regret": 12.55066575,
+        "maePp": 7.917436708333332,
+        "usualError": 6.1730374999999995,
+        "candidateError": -12.11363325
+      },
+      {
+        "date": "2025-03-10",
+        "start": 16,
+        "estimate": -0.020452750000011122,
+        "change": 1.2993745000000203,
+        "regret": 1.2993745000000132,
+        "maePp": 5.147814749999999,
+        "usualError": -4.503487249999985,
+        "candidateError": -5.823314500000016
+      }
+    ]
+  },
+  "scenarioPeriod": "March independent replay",
+  "useCases": [
+    {
+      "name": "Campus water pumping",
+      "job": {
+        "powerKw": 25,
+        "duration": 4,
+        "earliest": 7,
+        "deadline": 21,
+        "baseline": 17
+      },
+      "metrics": [
+        {
+          "name": "Previous day comparator",
+          "days": 12,
+          "first": "2025-03-07",
+          "last": "2025-03-18",
+          "maePp": 5.878475420138888,
+          "observedChangeKwh": 2.3038197500000006,
+          "regretKwh": 2.905957479166668,
+          "shifted": 5,
+          "improved": 1,
+          "worsened": 4
+        },
+        {
+          "name": "Conservative agreement",
+          "days": 12,
+          "first": "2025-03-07",
+          "last": "2025-03-18",
+          "maePp": 5.800808013888889,
+          "observedChangeKwh": 0,
+          "regretKwh": 0.6021377291666674,
+          "shifted": 0,
+          "improved": 0,
+          "worsened": 0
+        }
+      ]
+    },
+    {
+      "name": "Depot EV charging during dwell",
+      "job": {
+        "powerKw": 25,
+        "duration": 4,
+        "earliest": 9,
+        "deadline": 21,
+        "baseline": 17
+      },
+      "metrics": [
+        {
+          "name": "Previous day comparator",
+          "days": 12,
+          "first": "2025-03-07",
+          "last": "2025-03-18",
+          "maePp": 5.878475420138888,
+          "observedChangeKwh": 2.3038197500000006,
+          "regretKwh": 2.905957479166668,
+          "shifted": 5,
+          "improved": 1,
+          "worsened": 4
+        },
+        {
+          "name": "Conservative agreement",
+          "days": 12,
+          "first": "2025-03-07",
+          "last": "2025-03-18",
+          "maePp": 5.800808013888889,
+          "observedChangeKwh": 0,
+          "regretKwh": 0.6021377291666674,
+          "shifted": 0,
+          "improved": 0,
+          "worsened": 0
+        }
+      ]
+    },
+    {
+      "name": "Storage water heating",
+      "job": {
+        "powerKw": 50,
+        "duration": 2,
+        "earliest": 8,
+        "deadline": 21,
+        "baseline": 18
+      },
+      "metrics": [
+        {
+          "name": "Previous day comparator",
+          "days": 12,
+          "first": "2025-03-07",
+          "last": "2025-03-18",
+          "maePp": 5.878475420138888,
+          "observedChangeKwh": 1.3470844583333346,
+          "regretKwh": 1.7600760833333353,
+          "shifted": 2,
+          "improved": 0,
+          "worsened": 2
+        },
+        {
+          "name": "Conservative agreement",
+          "days": 12,
+          "first": "2025-03-07",
+          "last": "2025-03-18",
+          "maePp": 5.800808013888889,
+          "observedChangeKwh": 0,
+          "regretKwh": 0.4129916250000007,
+          "shifted": 0,
+          "improved": 0,
+          "worsened": 0
+        }
+      ]
+    },
+    {
+      "name": "Chilled-water storage charging",
+      "job": {
+        "powerKw": 33.333333333333336,
+        "duration": 3,
+        "earliest": 7,
+        "deadline": 18,
+        "baseline": 15
+      },
+      "metrics": [
+        {
+          "name": "Previous day comparator",
+          "days": 12,
+          "first": "2025-03-07",
+          "last": "2025-03-18",
+          "maePp": 5.878475420138888,
+          "observedChangeKwh": 1.0701423611111114,
+          "regretKwh": 2.471286722222225,
+          "shifted": 5,
+          "improved": 1,
+          "worsened": 4
+        },
+        {
+          "name": "Conservative agreement",
+          "days": 12,
+          "first": "2025-03-07",
+          "last": "2025-03-18",
+          "maePp": 5.800808013888889,
+          "observedChangeKwh": 0,
+          "regretKwh": 1.4011443611111136,
+          "shifted": 0,
+          "improved": 0,
+          "worsened": 0
+        }
+      ]
+    }
+  ],
+  "rainfall": {
+    "source": "Google Earth Engine Code Editor",
+    "catchments": {
+      "upperKotmale": {
+        "outlet": [
+          80.658056,
+          6.946667
+        ],
+        "subbasinIds": [
+          4121601870,
+          4121601940,
+          4121601980
+        ],
+        "areaKm2": 457.6010324347232
+      },
+      "victoria": {
+        "outlet": [
+          80.784722,
+          7.241389
+        ],
+        "subbasinIds": [
+          4121158110,
+          4121158120,
+          4121158130,
+          4121158140,
+          4121158280,
+          4121158470,
+          4121158480,
+          4121601670,
+          4121601720,
+          4121601740,
+          4121601770,
+          4121601870,
+          4121601940,
+          4121601980
+        ],
+        "areaKm2": 2005.8438075037595
+      }
+    },
+    "januaryFebruary": [
+      {
+        "name": "Matched dispatch baseline",
+        "days": 52,
+        "first": "2025-01-01",
+        "last": "2025-02-24",
+        "maePp": 5.863120479910558,
+        "observedChangeKwh": -0.1316521778846153,
+        "regretKwh": 1.5456042211538468,
+        "shifted": 18,
+        "improved": 8,
+        "worsened": 10
+      },
+      {
+        "name": "Dispatch + rainfall, seven-day lag",
+        "days": 52,
+        "first": "2025-01-01",
+        "last": "2025-02-24",
+        "maePp": 6.786101301252676,
+        "observedChangeKwh": -0.131149600961538,
+        "regretKwh": 1.5461067980769239,
+        "shifted": 17,
+        "improved": 8,
+        "worsened": 9
+      },
+      {
+        "name": "Dispatch + rainfall, assumed monthly release",
+        "days": 52,
+        "first": "2025-01-01",
+        "last": "2025-02-24",
+        "maePp": 7.279599530944683,
+        "observedChangeKwh": -0.3129545048076923,
+        "regretKwh": 1.36430189423077,
+        "shifted": 14,
+        "improved": 9,
+        "worsened": 5
+      }
+    ],
+    "march": [
+      {
+        "name": "Matched dispatch baseline",
+        "days": 12,
+        "first": "2025-03-07",
+        "last": "2025-03-18",
+        "maePp": 6.563610765669426,
+        "observedChangeKwh": 0.6950125416666655,
+        "regretKwh": 1.297150270833333,
+        "shifted": 1,
+        "improved": 0,
+        "worsened": 1,
+        "decisions": [
+          {
+            "date": "2025-03-07",
+            "start": 17,
+            "estimate": 0,
+            "change": 0,
+            "regret": 0,
+            "maePp": 5.038172131765472,
+            "usualError": -2.1319893408125594,
+            "candidateError": -2.1319893408125594
+          },
+          {
+            "date": "2025-03-08",
+            "start": 17,
+            "estimate": 0,
+            "change": 0,
+            "regret": 0,
+            "maePp": 9.687244005432264,
+            "usualError": -5.92737622566154,
+            "candidateError": -5.92737622566154
+          },
+          {
+            "date": "2025-03-09",
+            "start": 17,
+            "estimate": 0,
+            "change": 0,
+            "regret": 0.020452750000004016,
+            "maePp": 7.616488502841352,
+            "usualError": -5.233667767779636,
+            "candidateError": -5.233667767779636
+          },
+          {
+            "date": "2025-03-10",
+            "start": 17,
+            "estimate": 0,
+            "change": 0,
+            "regret": -7.105427357601002e-15,
+            "maePp": 5.445633360257002,
+            "usualError": -4.586395394594845,
+            "candidateError": -4.586395394594845
+          },
+          {
+            "date": "2025-03-11",
+            "start": 17,
+            "estimate": 0,
+            "change": 0,
+            "regret": 0,
+            "maePp": 4.637327559832577,
+            "usualError": -7.819584262869,
+            "candidateError": -7.819584262869
+          },
+          {
+            "date": "2025-03-12",
+            "start": 17,
+            "estimate": 0,
+            "change": 0,
+            "regret": 0.1357084999999998,
+            "maePp": 4.2219988717025165,
+            "usualError": -2.669884666555042,
+            "candidateError": -2.669884666555042
+          },
+          {
+            "date": "2025-03-13",
+            "start": 17,
+            "estimate": 0,
+            "change": 0,
+            "regret": 0.8887827500000043,
+            "maePp": 9.030314156575821,
+            "usualError": 5.916777237398733,
+            "candidateError": 5.916777237398733
+          },
+          {
+            "date": "2025-03-14",
+            "start": 17,
+            "estimate": 0,
+            "change": 0,
+            "regret": 7.105427357601002e-15,
+            "maePp": 5.978862676059596,
+            "usualError": -2.5963124253809013,
+            "candidateError": -2.5963124253809013
+          },
+          {
+            "date": "2025-03-15",
+            "start": 17,
+            "estimate": 0,
+            "change": 0,
+            "regret": 5.736004999999999,
+            "maePp": 11.70702323902451,
+            "usualError": -11.805808945406547,
+            "candidateError": -11.805808945406547
+          },
+          {
+            "date": "2025-03-16",
+            "start": 17,
+            "estimate": 0,
+            "change": 0,
+            "regret": 0,
+            "maePp": 5.120647709233517,
+            "usualError": -1.285719888322589,
+            "candidateError": -1.285719888322589
+          },
+          {
+            "date": "2025-03-17",
+            "start": 11,
+            "estimate": -1.2634310256096413,
+            "change": 8.340150499999986,
+            "regret": 8.784854249999988,
+            "maePp": 6.251770203321046,
+            "usualError": -5.7136772123107065,
+            "candidateError": -15.317258737920334
+          },
+          {
+            "date": "2025-03-18",
+            "start": 17,
+            "estimate": 0,
+            "change": 0,
+            "regret": 0,
+            "maePp": 4.027846771987434,
+            "usualError": -2.452710188842488,
+            "candidateError": -2.452710188842488
+          }
+        ]
+      },
+      {
+        "name": "Dispatch + rainfall, seven-day lag",
+        "days": 12,
+        "first": "2025-03-07",
+        "last": "2025-03-18",
+        "maePp": 6.274817731471221,
+        "observedChangeKwh": 0.6950125416666655,
+        "regretKwh": 1.297150270833333,
+        "shifted": 1,
+        "improved": 0,
+        "worsened": 1,
+        "decisions": [
+          {
+            "date": "2025-03-07",
+            "start": 17,
+            "estimate": 0,
+            "change": 0,
+            "regret": 0,
+            "maePp": 3.909333321080758,
+            "usualError": 0.5266249938510867,
+            "candidateError": 0.5266249938510867
+          },
+          {
+            "date": "2025-03-08",
+            "start": 17,
+            "estimate": 0,
+            "change": 0,
+            "regret": 0,
+            "maePp": 8.081177620414888,
+            "usualError": -3.23137164746624,
+            "candidateError": -3.23137164746624
+          },
+          {
+            "date": "2025-03-09",
+            "start": 17,
+            "estimate": 0,
+            "change": 0,
+            "regret": 0.020452750000004016,
+            "maePp": 6.948153062230318,
+            "usualError": -2.3453903126460673,
+            "candidateError": -2.3453903126460673
+          },
+          {
+            "date": "2025-03-10",
+            "start": 17,
+            "estimate": 0,
+            "change": 0,
+            "regret": -7.105427357601002e-15,
+            "maePp": 4.457448980678813,
+            "usualError": -1.8776156240300494,
+            "candidateError": -1.8776156240300494
+          },
+          {
+            "date": "2025-03-11",
+            "start": 17,
+            "estimate": 0,
+            "change": 0,
+            "regret": 0,
+            "maePp": 3.4013993906277915,
+            "usualError": -5.569121076810774,
+            "candidateError": -5.569121076810774
+          },
+          {
+            "date": "2025-03-12",
+            "start": 17,
+            "estimate": 0,
+            "change": 0,
+            "regret": 0.1357084999999998,
+            "maePp": 4.311677884313695,
+            "usualError": -1.0763603334897454,
+            "candidateError": -1.0763603334897454
+          },
+          {
+            "date": "2025-03-13",
+            "start": 17,
+            "estimate": 0,
+            "change": 0,
+            "regret": 0.8887827500000043,
+            "maePp": 9.456727591406604,
+            "usualError": 6.870399801956701,
+            "candidateError": 6.870399801956701
+          },
+          {
+            "date": "2025-03-14",
+            "start": 17,
+            "estimate": 0,
+            "change": 0,
+            "regret": 7.105427357601002e-15,
+            "maePp": 5.894068061379012,
+            "usualError": -2.375596505262024,
+            "candidateError": -2.375596505262024
+          },
+          {
+            "date": "2025-03-15",
+            "start": 17,
+            "estimate": 0,
+            "change": 0,
+            "regret": 5.736004999999999,
+            "maePp": 11.072203983033356,
+            "usualError": -10.91281566337409,
+            "candidateError": -10.91281566337409
+          },
+          {
+            "date": "2025-03-16",
+            "start": 17,
+            "estimate": 0,
+            "change": 0,
+            "regret": 0,
+            "maePp": 6.042890187585041,
+            "usualError": -1.715349093186667,
+            "candidateError": -1.715349093186667
+          },
+          {
+            "date": "2025-03-17",
+            "start": 11,
+            "estimate": -0.1846615531175999,
+            "change": 8.340150499999986,
+            "regret": 8.784854249999988,
+            "maePp": 7.35668673253648,
+            "usualError": -7.205553845949751,
+            "candidateError": -15.730365899067337
+          },
+          {
+            "date": "2025-03-18",
+            "start": 17,
+            "estimate": 0,
+            "change": 0,
+            "regret": 0,
+            "maePp": 4.366045962367913,
+            "usualError": -3.728777100433753,
+            "candidateError": -3.728777100433753
+          }
+        ]
+      },
+      {
+        "name": "Dispatch + rainfall, assumed monthly release",
+        "days": 12,
+        "first": "2025-03-07",
+        "last": "2025-03-18",
+        "maePp": 8.253273418604762,
+        "observedChangeKwh": 0,
+        "regretKwh": 0.6021377291666674,
+        "shifted": 0,
+        "improved": 0,
+        "worsened": 0,
+        "decisions": [
+          {
+            "date": "2025-03-07",
+            "start": 17,
+            "estimate": 0,
+            "change": 0,
+            "regret": 0,
+            "maePp": 8.67761783120581,
+            "usualError": -3.7512899745632424,
+            "candidateError": -3.7512899745632424
+          },
+          {
+            "date": "2025-03-08",
+            "start": 17,
+            "estimate": 0,
+            "change": 0,
+            "regret": 0,
+            "maePp": 12.847606153600974,
+            "usualError": -7.229703104853186,
+            "candidateError": -7.229703104853186
+          },
+          {
+            "date": "2025-03-09",
+            "start": 17,
+            "estimate": 0,
+            "change": 0,
+            "regret": 0.020452750000004016,
+            "maePp": 8.7504245016432,
+            "usualError": -6.386508187532307,
+            "candidateError": -6.386508187532307
+          },
+          {
+            "date": "2025-03-10",
+            "start": 17,
+            "estimate": 0,
+            "change": 0,
+            "regret": -7.105427357601002e-15,
+            "maePp": 7.3493162734878545,
+            "usualError": -6.66978322843854,
+            "candidateError": -6.66978322843854
+          },
+          {
+            "date": "2025-03-11",
+            "start": 17,
+            "estimate": 0,
+            "change": 0,
+            "regret": 0,
+            "maePp": 7.905740191253257,
+            "usualError": -9.964360934158158,
+            "candidateError": -9.964360934158158
+          },
+          {
+            "date": "2025-03-12",
+            "start": 17,
+            "estimate": 0,
+            "change": 0,
+            "regret": 0.1357084999999998,
+            "maePp": 2.736529324131359,
+            "usualError": -5.442362642491958,
+            "candidateError": -5.442362642491958
+          },
+          {
+            "date": "2025-03-13",
+            "start": 17,
+            "estimate": 0,
+            "change": 0,
+            "regret": 0.8887827500000043,
+            "maePp": 4.79935622934371,
+            "usualError": 2.7568989835859767,
+            "candidateError": 2.7568989835859767
+          },
+          {
+            "date": "2025-03-14",
+            "start": 17,
+            "estimate": 0,
+            "change": 0,
+            "regret": 7.105427357601002e-15,
+            "maePp": 9.104754798697488,
+            "usualError": -5.582062620165942,
+            "candidateError": -5.582062620165942
+          },
+          {
+            "date": "2025-03-15",
+            "start": 17,
+            "estimate": 0,
+            "change": 0,
+            "regret": 5.736004999999999,
+            "maePp": 13.852231860754708,
+            "usualError": -13.163854618026939,
+            "candidateError": -13.163854618026939
+          },
+          {
+            "date": "2025-03-16",
+            "start": 17,
+            "estimate": 0,
+            "change": 0,
+            "regret": 0,
+            "maePp": 8.47458507855096,
+            "usualError": -3.6098860933783214,
+            "candidateError": -3.6098860933783214
+          },
+          {
+            "date": "2025-03-17",
+            "start": 17,
+            "estimate": 0,
+            "change": 0,
+            "regret": 0.4447037500000022,
+            "maePp": 9.0219782553622,
+            "usualError": -8.918260553403591,
+            "candidateError": -8.918260553403591
+          },
+          {
+            "date": "2025-03-18",
+            "start": 17,
+            "estimate": 0,
+            "change": 0,
+            "regret": 0,
+            "maePp": 5.51914052522562,
+            "usualError": -4.920993048090928,
+            "candidateError": -4.920993048090928
+          }
+        ]
+      }
+    ]
+  },
+  "decisionOriented": {
+    "job": {
+      "powerKw": 25,
+      "duration": 4,
+      "earliest": 7,
+      "deadline": 21,
+      "baseline": 17
+    },
+    "starts": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+    ],
+    "hourlyDecisionTuned": {
+      "penalty": 0.0001,
+      "floor": 4,
+      "validation": {
+        "days": 30,
+        "first": "2024-12-01",
+        "last": "2024-12-30",
+        "observedChangeKwh": -3.374626116666667,
+        "regretKwh": 3.305560541666666,
+        "windowMaeKwh": 4.136739074539757,
+        "shifted": 16,
+        "worsened": 3
+      },
+      "januaryFebruary": {
+        "days": 52,
+        "first": "2025-01-01",
+        "last": "2025-02-24",
+        "observedChangeKwh": -0.3690665576923078,
+        "regretKwh": 1.3081898413461537,
+        "windowMaeKwh": 3.1035010345108343,
+        "shifted": 4,
+        "worsened": 0,
+        "decisions": [
+          {
+            "date": "2025-01-01",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 2.299296677390552
+          },
+          {
+            "date": "2025-01-02",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 1.987687297581195
+          },
+          {
+            "date": "2025-01-03",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 4.638448067848471
+          },
+          {
+            "date": "2025-01-04",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0.025924500000002126,
+            "windowMaeKwh": 1.7315302854660721
+          },
+          {
+            "date": "2025-01-05",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 1.4324586597487972
+          },
+          {
+            "date": "2025-01-06",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0.9307230000000004,
+            "windowMaeKwh": 1.5010041200416113
+          },
+          {
+            "date": "2025-01-07",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 2.3058920867779094
+          },
+          {
+            "date": "2025-01-08",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 2.5204281687064056
+          },
+          {
+            "date": "2025-01-09",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 1.0392053299708357
+          },
+          {
+            "date": "2025-01-10",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0.4184157500000012,
+            "windowMaeKwh": 4.248747455842901
+          },
+          {
+            "date": "2025-01-11",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 1.650433563007241
+          },
+          {
+            "date": "2025-01-12",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 1.5274097467759589
+          },
+          {
+            "date": "2025-01-13",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 3.188269885956176
+          },
+          {
+            "date": "2025-01-14",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 2.6781997626395193
+          },
+          {
+            "date": "2025-01-15",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 2.1355460569287072
+          },
+          {
+            "date": "2025-01-16",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0.08751825000000224,
+            "windowMaeKwh": 1.280583155158528
+          },
+          {
+            "date": "2025-01-17",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 1.6118654104059629
+          },
+          {
+            "date": "2025-01-18",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 1.6291809999999955,
+            "windowMaeKwh": 1.7549858870163009
+          },
+          {
+            "date": "2025-01-19",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0.5971299999999999,
+            "windowMaeKwh": 2.188338017507428
+          },
+          {
+            "date": "2025-01-20",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 9.668031500000005,
+            "windowMaeKwh": 6.481560547748082
+          },
+          {
+            "date": "2025-01-21",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 8.436686500000008,
+            "windowMaeKwh": 6.24990956517211
+          },
+          {
+            "date": "2025-01-22",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 10.634380249999996,
+            "windowMaeKwh": 3.900051728125049
+          },
+          {
+            "date": "2025-01-23",
+            "start": 7,
+            "forecastChangeKwh": -4.240812485657031,
+            "observedChangeKwh": -4.136197000000003,
+            "regretKwh": 0,
+            "windowMaeKwh": 1.2482603394367002
+          },
+          {
+            "date": "2025-01-24",
+            "start": 7,
+            "forecastChangeKwh": -6.057099219251562,
+            "observedChangeKwh": -9.956162750000004,
+            "regretKwh": 0,
+            "windowMaeKwh": 3.4216645500991807
+          },
+          {
+            "date": "2025-01-25",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 3.5667087500000036,
+            "windowMaeKwh": 1.6652700474246616
+          },
+          {
+            "date": "2025-01-26",
+            "start": 7,
+            "forecastChangeKwh": -6.575517978481791,
+            "observedChangeKwh": -0.9178540000000055,
+            "regretKwh": 1.309603249999995,
+            "windowMaeKwh": 2.9684599644437255
+          },
+          {
+            "date": "2025-01-27",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 3.314772486638124
+          },
+          {
+            "date": "2025-01-28",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0.6460467499999893,
+            "windowMaeKwh": 0.5234841045581097
+          },
+          {
+            "date": "2025-01-29",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 7.463437749999997,
+            "windowMaeKwh": 6.915598616326118
+          },
+          {
+            "date": "2025-01-30",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 3.0497662499999976,
+            "windowMaeKwh": 2.042683968439002
+          },
+          {
+            "date": "2025-01-31",
+            "start": 7,
+            "forecastChangeKwh": -4.279325642830912,
+            "observedChangeKwh": -4.181247249999991,
+            "regretKwh": 0.2670960000000093,
+            "windowMaeKwh": 0.8830407643095083
+          },
+          {
+            "date": "2025-02-01",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0.22951725000000067,
+            "windowMaeKwh": 1.8103844716009438
+          },
+          {
+            "date": "2025-02-02",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 2.2533400000000015,
+            "windowMaeKwh": 2.183045025816055
+          },
+          {
+            "date": "2025-02-03",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 2.1580134333622194
+          },
+          {
+            "date": "2025-02-04",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 6.1115899999999925,
+            "windowMaeKwh": 3.8908668402217996
+          },
+          {
+            "date": "2025-02-05",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 5.219738249999999,
+            "windowMaeKwh": 1.432719570816807
+          },
+          {
+            "date": "2025-02-06",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 3.592208518637564
+          },
+          {
+            "date": "2025-02-07",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0.03727974999999617,
+            "windowMaeKwh": 1.340281415707006
+          },
+          {
+            "date": "2025-02-08",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 2.0630399217641138
+          },
+          {
+            "date": "2025-02-12",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 3.0612885629575355
+          },
+          {
+            "date": "2025-02-13",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 1.1918925000000016,
+            "windowMaeKwh": 3.9023366090568
+          },
+          {
+            "date": "2025-02-14",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 1.5679642778156369
+          },
+          {
+            "date": "2025-02-15",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 8.028042769357114
+          },
+          {
+            "date": "2025-02-16",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 2.4779359999999997,
+            "windowMaeKwh": 4.350263724067592
+          },
+          {
+            "date": "2025-02-17",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0.24687750000000364,
+            "windowMaeKwh": 5.363183083278593
+          },
+          {
+            "date": "2025-02-18",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 10.580640384844246
+          },
+          {
+            "date": "2025-02-19",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 6.147347953259759
+          },
+          {
+            "date": "2025-02-20",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 1.9473006425676822
+          },
+          {
+            "date": "2025-02-21",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 3.109376081838501
+          },
+          {
+            "date": "2025-02-22",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 2.248207568242594
+          },
+          {
+            "date": "2025-02-23",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 1.5270510000000073,
+            "windowMaeKwh": 8.592070215290011
+          },
+          {
+            "date": "2025-02-24",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 2.67838640656985
+          }
+        ]
+      },
+      "march": {
+        "days": 12,
+        "first": "2025-03-07",
+        "last": "2025-03-18",
+        "observedChangeKwh": 0,
+        "regretKwh": 0.6021377291666686,
+        "windowMaeKwh": 4.43732379459851,
+        "shifted": 0,
+        "worsened": 0,
+        "decisions": [
+          {
+            "date": "2025-03-07",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 2.7099099893377
+          },
+          {
+            "date": "2025-03-08",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 4.9635056314868855
+          },
+          {
+            "date": "2025-03-09",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0.020452750000011122,
+            "windowMaeKwh": 7.035959981691504
+          },
+          {
+            "date": "2025-03-10",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 5.731095671110561
+          },
+          {
+            "date": "2025-03-11",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 1.6272917861783656
+          },
+          {
+            "date": "2025-03-12",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0.1357084999999998,
+            "windowMaeKwh": 5.599580302824443
+          },
+          {
+            "date": "2025-03-13",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0.8887827500000114,
+            "windowMaeKwh": 4.964163787570654
+          },
+          {
+            "date": "2025-03-14",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 5.209653281918271
+          },
+          {
+            "date": "2025-03-15",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 5.736004999999999,
+            "windowMaeKwh": 4.518936681445859
+          },
+          {
+            "date": "2025-03-16",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 3.6264302168318565
+          },
+          {
+            "date": "2025-03-17",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0.4447037500000022,
+            "windowMaeKwh": 4.185132520526442
+          },
+          {
+            "date": "2025-03-18",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 3.0762256842595828
+          }
+        ]
+      }
+    },
+    "directWindow": {
+      "penalty": 0.0001,
+      "floor": 1,
+      "validation": {
+        "days": 30,
+        "first": "2024-12-01",
+        "last": "2024-12-30",
+        "observedChangeKwh": -2.6332587583333344,
+        "regretKwh": 4.046927899999999,
+        "windowMaeKwh": 4.582140262089173,
+        "shifted": 10,
+        "worsened": 1
+      },
+      "januaryFebruary": {
+        "days": 52,
+        "first": "2025-01-01",
+        "last": "2025-02-24",
+        "observedChangeKwh": -0.33772755288461553,
+        "regretKwh": 1.339528846153846,
+        "windowMaeKwh": 3.0226907867250996,
+        "shifted": 7,
+        "worsened": 2,
+        "decisions": [
+          {
+            "date": "2025-01-01",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 2.0380850521088076
+          },
+          {
+            "date": "2025-01-02",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 1.541926438815896
+          },
+          {
+            "date": "2025-01-03",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 4.335959299268115
+          },
+          {
+            "date": "2025-01-04",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0.025924500000002126,
+            "windowMaeKwh": 1.7213888647013682
+          },
+          {
+            "date": "2025-01-05",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 0.8250296675867216
+          },
+          {
+            "date": "2025-01-06",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0.9307230000000004,
+            "windowMaeKwh": 1.5841403041298994
+          },
+          {
+            "date": "2025-01-07",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 2.178990651440904
+          },
+          {
+            "date": "2025-01-08",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 2.308850098157382
+          },
+          {
+            "date": "2025-01-09",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 1.228462568131085
+          },
+          {
+            "date": "2025-01-10",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0.4184157500000012,
+            "windowMaeKwh": 4.0681669529086335
+          },
+          {
+            "date": "2025-01-11",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 1.8237438502861152
+          },
+          {
+            "date": "2025-01-12",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 1.0074423913543429
+          },
+          {
+            "date": "2025-01-13",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 2.93491483639816
+          },
+          {
+            "date": "2025-01-14",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 2.1216052850508498
+          },
+          {
+            "date": "2025-01-15",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 1.685316688278505
+          },
+          {
+            "date": "2025-01-16",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0.08751825000000224,
+            "windowMaeKwh": 1.393331538420256
+          },
+          {
+            "date": "2025-01-17",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 1.6318822003694393
+          },
+          {
+            "date": "2025-01-18",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 1.6291809999999955,
+            "windowMaeKwh": 2.2611588394275013
+          },
+          {
+            "date": "2025-01-19",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0.5971299999999999,
+            "windowMaeKwh": 2.5563032550142624
+          },
+          {
+            "date": "2025-01-20",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 9.668031500000005,
+            "windowMaeKwh": 6.8423499320305465
+          },
+          {
+            "date": "2025-01-21",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 8.436686500000008,
+            "windowMaeKwh": 6.497355242122302
+          },
+          {
+            "date": "2025-01-22",
+            "start": 10,
+            "forecastChangeKwh": -1.195603002922896,
+            "observedChangeKwh": -0.2214919999999978,
+            "regretKwh": 10.412888249999998,
+            "windowMaeKwh": 3.7234225425165715
+          },
+          {
+            "date": "2025-01-23",
+            "start": 7,
+            "forecastChangeKwh": -1.876326188695543,
+            "observedChangeKwh": -4.136197000000003,
+            "regretKwh": 0,
+            "windowMaeKwh": 0.80987198488159
+          },
+          {
+            "date": "2025-01-24",
+            "start": 7,
+            "forecastChangeKwh": -3.3853948047613325,
+            "observedChangeKwh": -9.956162750000004,
+            "regretKwh": 0,
+            "windowMaeKwh": 3.842312400163594
+          },
+          {
+            "date": "2025-01-25",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 3.5667087500000036,
+            "windowMaeKwh": 2.324149413659478
+          },
+          {
+            "date": "2025-01-26",
+            "start": 7,
+            "forecastChangeKwh": -3.2875205739457347,
+            "observedChangeKwh": -0.9178540000000055,
+            "regretKwh": 1.309603249999995,
+            "windowMaeKwh": 2.347399201486517
+          },
+          {
+            "date": "2025-01-27",
+            "start": 7,
+            "forecastChangeKwh": -1.791626603548413,
+            "observedChangeKwh": 0.9625492500000021,
+            "regretKwh": 0.9625492500000021,
+            "windowMaeKwh": 2.7401722256261123
+          },
+          {
+            "date": "2025-01-28",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0.6460467499999893,
+            "windowMaeKwh": 0.7610037240941249
+          },
+          {
+            "date": "2025-01-29",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 7.463437749999997,
+            "windowMaeKwh": 6.620375214915393
+          },
+          {
+            "date": "2025-01-30",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 3.0497662499999976,
+            "windowMaeKwh": 2.4081499453610764
+          },
+          {
+            "date": "2025-01-31",
+            "start": 7,
+            "forecastChangeKwh": -2.294801800495838,
+            "observedChangeKwh": -4.181247249999991,
+            "regretKwh": 0.2670960000000093,
+            "windowMaeKwh": 2.1797013730008232
+          },
+          {
+            "date": "2025-02-01",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0.22951725000000067,
+            "windowMaeKwh": 1.2502280416071778
+          },
+          {
+            "date": "2025-02-02",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 2.2533400000000015,
+            "windowMaeKwh": 1.5828128248472708
+          },
+          {
+            "date": "2025-02-03",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 1.933262527263608
+          },
+          {
+            "date": "2025-02-04",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 6.1115899999999925,
+            "windowMaeKwh": 4.189200124621585
+          },
+          {
+            "date": "2025-02-05",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 5.219738249999999,
+            "windowMaeKwh": 1.578299496606457
+          },
+          {
+            "date": "2025-02-06",
+            "start": 7,
+            "forecastChangeKwh": -1.4112646828734143,
+            "observedChangeKwh": 0.8885709999999918,
+            "regretKwh": 0.8885709999999918,
+            "windowMaeKwh": 2.5922581322287788
+          },
+          {
+            "date": "2025-02-07",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0.03727974999999617,
+            "windowMaeKwh": 0.9851708462427019
+          },
+          {
+            "date": "2025-02-08",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 1.6842728712995452
+          },
+          {
+            "date": "2025-02-12",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 2.8460467769333566
+          },
+          {
+            "date": "2025-02-13",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 1.1918925000000016,
+            "windowMaeKwh": 3.9613313002502863
+          },
+          {
+            "date": "2025-02-14",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 1.338452465803597
+          },
+          {
+            "date": "2025-02-15",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 8.230129741912691
+          },
+          {
+            "date": "2025-02-16",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 2.4779359999999997,
+            "windowMaeKwh": 4.530567137610496
+          },
+          {
+            "date": "2025-02-17",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0.24687750000000364,
+            "windowMaeKwh": 3.4222231543561805
+          },
+          {
+            "date": "2025-02-18",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 9.77880284783945
+          },
+          {
+            "date": "2025-02-19",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 6.297275623254998
+          },
+          {
+            "date": "2025-02-20",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 3.7555475487940426
+          },
+          {
+            "date": "2025-02-21",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 4.480953854066725
+          },
+          {
+            "date": "2025-02-22",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 2.0843765632198217
+          },
+          {
+            "date": "2025-02-23",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 1.5270510000000073,
+            "windowMaeKwh": 7.549016674565337
+          },
+          {
+            "date": "2025-02-24",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 2.7667303746747276
+          }
+        ]
+      },
+      "march": {
+        "days": 12,
+        "first": "2025-03-07",
+        "last": "2025-03-18",
+        "observedChangeKwh": 0,
+        "regretKwh": 0.6021377291666686,
+        "windowMaeKwh": 4.614395541326959,
+        "shifted": 0,
+        "worsened": 0,
+        "decisions": [
+          {
+            "date": "2025-03-07",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 4.859571050147812
+          },
+          {
+            "date": "2025-03-08",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 6.1721665005205235
+          },
+          {
+            "date": "2025-03-09",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0.020452750000011122,
+            "windowMaeKwh": 5.62675446174442
+          },
+          {
+            "date": "2025-03-10",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 3.8212211110805643
+          },
+          {
+            "date": "2025-03-11",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 2.031785858581665
+          },
+          {
+            "date": "2025-03-12",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0.1357084999999998,
+            "windowMaeKwh": 5.4824319071730185
+          },
+          {
+            "date": "2025-03-13",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0.8887827500000114,
+            "windowMaeKwh": 5.324988601569258
+          },
+          {
+            "date": "2025-03-14",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 4.464124767182405
+          },
+          {
+            "date": "2025-03-15",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 5.736004999999999,
+            "windowMaeKwh": 5.684165994824304
+          },
+          {
+            "date": "2025-03-16",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 4.2294826778022605
+          },
+          {
+            "date": "2025-03-17",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0.4447037500000022,
+            "windowMaeKwh": 3.2494036846143315
+          },
+          {
+            "date": "2025-03-18",
+            "start": 17,
+            "forecastChangeKwh": 0,
+            "observedChangeKwh": 0,
+            "regretKwh": 0,
+            "windowMaeKwh": 4.426649880682949
+          }
+        ]
+      }
+    }
+  },
+  "example": {
+    "date": "2025-03-18",
+    "shares": [
+      0.70259209,
+      0.72561072,
+      0.74095114,
+      0.7404456,
+      0.72891566,
+      0.67735294,
+      0.62597084,
+      0.67629717,
+      0.68507926,
+      0.69543147,
+      0.69459859,
+      0.6837541,
+      0.67559886,
+      0.63847866,
+      0.65681004,
+      0.68141036,
+      0.64642857,
+      0.5859708,
+      0.52101795,
+      0.50676196,
+      0.53886432,
+      0.58141001,
+      0.64570788,
+      0.71424139
+    ],
+    "agreementShares": [
+      0.6921898605501797,
+      0.7087338050661367,
+      0.7195012796395804,
+      0.7160834342643618,
+      0.6996559393288071,
+      0.6506350423813887,
+      0.6163370270174662,
+      0.6515396808934256,
+      0.6499947853515997,
+      0.6547177623345114,
+      0.653822387094695,
+      0.643569210649093,
+      0.6431806422629798,
+      0.620306258137271,
+      0.6292983394082242,
+      0.6417405238080652,
+      0.6187843201821579,
+      0.5790255719761508,
+      0.5256308356842901,
+      0.5130389294770241,
+      0.5409285753088358,
+      0.5795417379271324,
+      0.6327384878055055,
+      0.6874350081255969
+    ],
+    "observedShares": [
+      0.6856877,
+      0.68168651,
+      0.68468468,
+      0.68807642,
+      0.68350422,
+      0.63150346,
+      0.59643296,
+      0.64459978,
+      0.66230176,
+      0.70615672,
+      0.74071043,
+      0.73376623,
+      0.73163565,
+      0.72587859,
+      0.69086214,
+      0.70402192,
+      0.61952087,
+      0.57462612,
+      0.55193739,
+      0.54989405,
+      0.58027476,
+      0.56372331,
+      0.57346206,
+      0.62069437
+    ],
+    "thresholdPp": 4,
+    "holdoutMaePp": 5.800808013888889
+  },
+  "rainfallComparison": {
+    "dates": [
+      "2025-03-07",
+      "2025-03-08",
+      "2025-03-09",
+      "2025-03-10",
+      "2025-03-11",
+      "2025-03-12",
+      "2025-03-13",
+      "2025-03-14",
+      "2025-03-15",
+      "2025-03-16",
+      "2025-03-17",
+      "2025-03-18"
+    ],
+    "sources": [
+      {
+        "source": "Google Earth Engine Code Editor",
+        "catchments": {
+          "upperKotmale": {
+            "outlet": [
+              80.658056,
+              6.946667
+            ],
+            "subbasinIds": [
+              4121601870,
+              4121601940,
+              4121601980
+            ],
+            "areaKm2": 457.6010324347232
+          },
+          "victoria": {
+            "outlet": [
+              80.784722,
+              7.241389
+            ],
+            "subbasinIds": [
+              4121158110,
+              4121158120,
+              4121158130,
+              4121158140,
+              4121158280,
+              4121158470,
+              4121158480,
+              4121601670,
+              4121601720,
+              4121601740,
+              4121601770,
+              4121601870,
+              4121601940,
+              4121601980
+            ],
+            "areaKm2": 2005.8438075037595
+          }
+        },
+        "januaryFebruary": [
+          {
+            "name": "Matched dispatch baseline",
+            "days": 52,
+            "first": "2025-01-01",
+            "last": "2025-02-24",
+            "maePp": 5.863120479910558,
+            "observedChangeKwh": -0.1316521778846153,
+            "regretKwh": 1.5456042211538468,
+            "shifted": 18,
+            "improved": 8,
+            "worsened": 10
+          },
+          {
+            "name": "Dispatch + rainfall, seven-day lag",
+            "days": 52,
+            "first": "2025-01-01",
+            "last": "2025-02-24",
+            "maePp": 6.786101301252676,
+            "observedChangeKwh": -0.131149600961538,
+            "regretKwh": 1.5461067980769239,
+            "shifted": 17,
+            "improved": 8,
+            "worsened": 9
+          },
+          {
+            "name": "Dispatch + rainfall, assumed monthly release",
+            "days": 52,
+            "first": "2025-01-01",
+            "last": "2025-02-24",
+            "maePp": 7.279599530944683,
+            "observedChangeKwh": -0.3129545048076923,
+            "regretKwh": 1.36430189423077,
+            "shifted": 14,
+            "improved": 9,
+            "worsened": 5
+          }
+        ],
+        "march": [
+          {
+            "name": "Matched dispatch baseline",
+            "days": 12,
+            "first": "2025-03-07",
+            "last": "2025-03-18",
+            "maePp": 6.563610765669426,
+            "observedChangeKwh": 0.6950125416666655,
+            "regretKwh": 1.297150270833333,
+            "shifted": 1,
+            "improved": 0,
+            "worsened": 1,
+            "decisions": [
+              {
+                "date": "2025-03-07",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0,
+                "maePp": 5.038172131765472,
+                "usualError": -2.1319893408125594,
+                "candidateError": -2.1319893408125594
+              },
+              {
+                "date": "2025-03-08",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0,
+                "maePp": 9.687244005432264,
+                "usualError": -5.92737622566154,
+                "candidateError": -5.92737622566154
+              },
+              {
+                "date": "2025-03-09",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0.020452750000004016,
+                "maePp": 7.616488502841352,
+                "usualError": -5.233667767779636,
+                "candidateError": -5.233667767779636
+              },
+              {
+                "date": "2025-03-10",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": -7.105427357601002e-15,
+                "maePp": 5.445633360257002,
+                "usualError": -4.586395394594845,
+                "candidateError": -4.586395394594845
+              },
+              {
+                "date": "2025-03-11",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0,
+                "maePp": 4.637327559832577,
+                "usualError": -7.819584262869,
+                "candidateError": -7.819584262869
+              },
+              {
+                "date": "2025-03-12",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0.1357084999999998,
+                "maePp": 4.2219988717025165,
+                "usualError": -2.669884666555042,
+                "candidateError": -2.669884666555042
+              },
+              {
+                "date": "2025-03-13",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0.8887827500000043,
+                "maePp": 9.030314156575821,
+                "usualError": 5.916777237398733,
+                "candidateError": 5.916777237398733
+              },
+              {
+                "date": "2025-03-14",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 7.105427357601002e-15,
+                "maePp": 5.978862676059596,
+                "usualError": -2.5963124253809013,
+                "candidateError": -2.5963124253809013
+              },
+              {
+                "date": "2025-03-15",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 5.736004999999999,
+                "maePp": 11.70702323902451,
+                "usualError": -11.805808945406547,
+                "candidateError": -11.805808945406547
+              },
+              {
+                "date": "2025-03-16",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0,
+                "maePp": 5.120647709233517,
+                "usualError": -1.285719888322589,
+                "candidateError": -1.285719888322589
+              },
+              {
+                "date": "2025-03-17",
+                "start": 11,
+                "estimate": -1.2634310256096413,
+                "change": 8.340150499999986,
+                "regret": 8.784854249999988,
+                "maePp": 6.251770203321046,
+                "usualError": -5.7136772123107065,
+                "candidateError": -15.317258737920334
+              },
+              {
+                "date": "2025-03-18",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0,
+                "maePp": 4.027846771987434,
+                "usualError": -2.452710188842488,
+                "candidateError": -2.452710188842488
+              }
+            ]
+          },
+          {
+            "name": "Dispatch + rainfall, seven-day lag",
+            "days": 12,
+            "first": "2025-03-07",
+            "last": "2025-03-18",
+            "maePp": 6.274817731471221,
+            "observedChangeKwh": 0.6950125416666655,
+            "regretKwh": 1.297150270833333,
+            "shifted": 1,
+            "improved": 0,
+            "worsened": 1,
+            "decisions": [
+              {
+                "date": "2025-03-07",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0,
+                "maePp": 3.909333321080758,
+                "usualError": 0.5266249938510867,
+                "candidateError": 0.5266249938510867
+              },
+              {
+                "date": "2025-03-08",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0,
+                "maePp": 8.081177620414888,
+                "usualError": -3.23137164746624,
+                "candidateError": -3.23137164746624
+              },
+              {
+                "date": "2025-03-09",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0.020452750000004016,
+                "maePp": 6.948153062230318,
+                "usualError": -2.3453903126460673,
+                "candidateError": -2.3453903126460673
+              },
+              {
+                "date": "2025-03-10",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": -7.105427357601002e-15,
+                "maePp": 4.457448980678813,
+                "usualError": -1.8776156240300494,
+                "candidateError": -1.8776156240300494
+              },
+              {
+                "date": "2025-03-11",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0,
+                "maePp": 3.4013993906277915,
+                "usualError": -5.569121076810774,
+                "candidateError": -5.569121076810774
+              },
+              {
+                "date": "2025-03-12",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0.1357084999999998,
+                "maePp": 4.311677884313695,
+                "usualError": -1.0763603334897454,
+                "candidateError": -1.0763603334897454
+              },
+              {
+                "date": "2025-03-13",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0.8887827500000043,
+                "maePp": 9.456727591406604,
+                "usualError": 6.870399801956701,
+                "candidateError": 6.870399801956701
+              },
+              {
+                "date": "2025-03-14",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 7.105427357601002e-15,
+                "maePp": 5.894068061379012,
+                "usualError": -2.375596505262024,
+                "candidateError": -2.375596505262024
+              },
+              {
+                "date": "2025-03-15",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 5.736004999999999,
+                "maePp": 11.072203983033356,
+                "usualError": -10.91281566337409,
+                "candidateError": -10.91281566337409
+              },
+              {
+                "date": "2025-03-16",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0,
+                "maePp": 6.042890187585041,
+                "usualError": -1.715349093186667,
+                "candidateError": -1.715349093186667
+              },
+              {
+                "date": "2025-03-17",
+                "start": 11,
+                "estimate": -0.1846615531175999,
+                "change": 8.340150499999986,
+                "regret": 8.784854249999988,
+                "maePp": 7.35668673253648,
+                "usualError": -7.205553845949751,
+                "candidateError": -15.730365899067337
+              },
+              {
+                "date": "2025-03-18",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0,
+                "maePp": 4.366045962367913,
+                "usualError": -3.728777100433753,
+                "candidateError": -3.728777100433753
+              }
+            ]
+          },
+          {
+            "name": "Dispatch + rainfall, assumed monthly release",
+            "days": 12,
+            "first": "2025-03-07",
+            "last": "2025-03-18",
+            "maePp": 8.253273418604762,
+            "observedChangeKwh": 0,
+            "regretKwh": 0.6021377291666674,
+            "shifted": 0,
+            "improved": 0,
+            "worsened": 0,
+            "decisions": [
+              {
+                "date": "2025-03-07",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0,
+                "maePp": 8.67761783120581,
+                "usualError": -3.7512899745632424,
+                "candidateError": -3.7512899745632424
+              },
+              {
+                "date": "2025-03-08",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0,
+                "maePp": 12.847606153600974,
+                "usualError": -7.229703104853186,
+                "candidateError": -7.229703104853186
+              },
+              {
+                "date": "2025-03-09",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0.020452750000004016,
+                "maePp": 8.7504245016432,
+                "usualError": -6.386508187532307,
+                "candidateError": -6.386508187532307
+              },
+              {
+                "date": "2025-03-10",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": -7.105427357601002e-15,
+                "maePp": 7.3493162734878545,
+                "usualError": -6.66978322843854,
+                "candidateError": -6.66978322843854
+              },
+              {
+                "date": "2025-03-11",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0,
+                "maePp": 7.905740191253257,
+                "usualError": -9.964360934158158,
+                "candidateError": -9.964360934158158
+              },
+              {
+                "date": "2025-03-12",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0.1357084999999998,
+                "maePp": 2.736529324131359,
+                "usualError": -5.442362642491958,
+                "candidateError": -5.442362642491958
+              },
+              {
+                "date": "2025-03-13",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0.8887827500000043,
+                "maePp": 4.79935622934371,
+                "usualError": 2.7568989835859767,
+                "candidateError": 2.7568989835859767
+              },
+              {
+                "date": "2025-03-14",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 7.105427357601002e-15,
+                "maePp": 9.104754798697488,
+                "usualError": -5.582062620165942,
+                "candidateError": -5.582062620165942
+              },
+              {
+                "date": "2025-03-15",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 5.736004999999999,
+                "maePp": 13.852231860754708,
+                "usualError": -13.163854618026939,
+                "candidateError": -13.163854618026939
+              },
+              {
+                "date": "2025-03-16",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0,
+                "maePp": 8.47458507855096,
+                "usualError": -3.6098860933783214,
+                "candidateError": -3.6098860933783214
+              },
+              {
+                "date": "2025-03-17",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0.4447037500000022,
+                "maePp": 9.0219782553622,
+                "usualError": -8.918260553403591,
+                "candidateError": -8.918260553403591
+              },
+              {
+                "date": "2025-03-18",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0,
+                "maePp": 5.51914052522562,
+                "usualError": -4.920993048090928,
+                "candidateError": -4.920993048090928
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "source": "NASA SERVIR ClimateSERV CHIRPS v2 polygon means with 0.008-degree outline simplification",
+        "catchments": {
+          "upperKotmale": {
+            "outlet": [
+              80.658056,
+              6.946667
+            ],
+            "subbasinIds": [
+              4121601870,
+              4121601940,
+              4121601980
+            ],
+            "areaKm2": 457.6423952812117
+          },
+          "victoria": {
+            "outlet": [
+              80.784722,
+              7.241389
+            ],
+            "subbasinIds": [
+              4121158110,
+              4121158120,
+              4121158130,
+              4121158140,
+              4121158280,
+              4121158470,
+              4121158480,
+              4121601670,
+              4121601720,
+              4121601740,
+              4121601770,
+              4121601870,
+              4121601940,
+              4121601980
+            ],
+            "areaKm2": 2006.0320210180698
+          }
+        },
+        "januaryFebruary": [
+          {
+            "name": "Matched dispatch baseline",
+            "days": 52,
+            "first": "2025-01-01",
+            "last": "2025-02-24",
+            "maePp": 5.863120479910558,
+            "observedChangeKwh": -0.1316521778846153,
+            "regretKwh": 1.5456042211538468,
+            "shifted": 18,
+            "improved": 8,
+            "worsened": 10
+          },
+          {
+            "name": "Dispatch + rainfall, seven-day lag",
+            "days": 52,
+            "first": "2025-01-01",
+            "last": "2025-02-24",
+            "maePp": 6.581331516322409,
+            "observedChangeKwh": -0.1316521778846153,
+            "regretKwh": 1.5456042211538468,
+            "shifted": 18,
+            "improved": 8,
+            "worsened": 10
+          },
+          {
+            "name": "Dispatch + rainfall, assumed monthly release",
+            "days": 52,
+            "first": "2025-01-01",
+            "last": "2025-02-24",
+            "maePp": 7.317011450097983,
+            "observedChangeKwh": -0.2725211778846152,
+            "regretKwh": 1.4047352211538469,
+            "shifted": 12,
+            "improved": 8,
+            "worsened": 4
+          }
+        ],
+        "march": [
+          {
+            "name": "Matched dispatch baseline",
+            "days": 12,
+            "first": "2025-03-07",
+            "last": "2025-03-18",
+            "maePp": 6.563610765669426,
+            "observedChangeKwh": 0.6950125416666655,
+            "regretKwh": 1.297150270833333,
+            "shifted": 1,
+            "improved": 0,
+            "worsened": 1,
+            "decisions": [
+              {
+                "date": "2025-03-07",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0,
+                "maePp": 5.038172131765472,
+                "usualError": -2.1319893408125594,
+                "candidateError": -2.1319893408125594
+              },
+              {
+                "date": "2025-03-08",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0,
+                "maePp": 9.687244005432264,
+                "usualError": -5.92737622566154,
+                "candidateError": -5.92737622566154
+              },
+              {
+                "date": "2025-03-09",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0.020452750000004016,
+                "maePp": 7.616488502841352,
+                "usualError": -5.233667767779636,
+                "candidateError": -5.233667767779636
+              },
+              {
+                "date": "2025-03-10",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": -7.105427357601002e-15,
+                "maePp": 5.445633360257002,
+                "usualError": -4.586395394594845,
+                "candidateError": -4.586395394594845
+              },
+              {
+                "date": "2025-03-11",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0,
+                "maePp": 4.637327559832577,
+                "usualError": -7.819584262869,
+                "candidateError": -7.819584262869
+              },
+              {
+                "date": "2025-03-12",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0.1357084999999998,
+                "maePp": 4.2219988717025165,
+                "usualError": -2.669884666555042,
+                "candidateError": -2.669884666555042
+              },
+              {
+                "date": "2025-03-13",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0.8887827500000043,
+                "maePp": 9.030314156575821,
+                "usualError": 5.916777237398733,
+                "candidateError": 5.916777237398733
+              },
+              {
+                "date": "2025-03-14",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 7.105427357601002e-15,
+                "maePp": 5.978862676059596,
+                "usualError": -2.5963124253809013,
+                "candidateError": -2.5963124253809013
+              },
+              {
+                "date": "2025-03-15",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 5.736004999999999,
+                "maePp": 11.70702323902451,
+                "usualError": -11.805808945406547,
+                "candidateError": -11.805808945406547
+              },
+              {
+                "date": "2025-03-16",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0,
+                "maePp": 5.120647709233517,
+                "usualError": -1.285719888322589,
+                "candidateError": -1.285719888322589
+              },
+              {
+                "date": "2025-03-17",
+                "start": 11,
+                "estimate": -1.2634310256096413,
+                "change": 8.340150499999986,
+                "regret": 8.784854249999988,
+                "maePp": 6.251770203321046,
+                "usualError": -5.7136772123107065,
+                "candidateError": -15.317258737920334
+              },
+              {
+                "date": "2025-03-18",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0,
+                "maePp": 4.027846771987434,
+                "usualError": -2.452710188842488,
+                "candidateError": -2.452710188842488
+              }
+            ]
+          },
+          {
+            "name": "Dispatch + rainfall, seven-day lag",
+            "days": 12,
+            "first": "2025-03-07",
+            "last": "2025-03-18",
+            "maePp": 6.091612477705247,
+            "observedChangeKwh": 0.6950125416666655,
+            "regretKwh": 1.297150270833333,
+            "shifted": 1,
+            "improved": 0,
+            "worsened": 1,
+            "decisions": [
+              {
+                "date": "2025-03-07",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0,
+                "maePp": 3.3193890973419347,
+                "usualError": 0.756645564755928,
+                "candidateError": 0.756645564755928
+              },
+              {
+                "date": "2025-03-08",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0,
+                "maePp": 7.573893394101798,
+                "usualError": -3.085501754320525,
+                "candidateError": -3.085501754320525
+              },
+              {
+                "date": "2025-03-09",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0.020452750000004016,
+                "maePp": 6.898198072048832,
+                "usualError": -2.263024184473416,
+                "candidateError": -2.263024184473416
+              },
+              {
+                "date": "2025-03-10",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": -7.105427357601002e-15,
+                "maePp": 4.333717778410506,
+                "usualError": -1.5567453299671996,
+                "candidateError": -1.5567453299671996
+              },
+              {
+                "date": "2025-03-11",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0,
+                "maePp": 3.4929176024418926,
+                "usualError": -5.5210039779538675,
+                "candidateError": -5.5210039779538675
+              },
+              {
+                "date": "2025-03-12",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0.1357084999999998,
+                "maePp": 4.654539584915459,
+                "usualError": -0.6881742122019858,
+                "candidateError": -0.6881742122019858
+              },
+              {
+                "date": "2025-03-13",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0.8887827500000043,
+                "maePp": 9.99973939896996,
+                "usualError": 7.533183697495339,
+                "candidateError": 7.533183697495339
+              },
+              {
+                "date": "2025-03-14",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 7.105427357601002e-15,
+                "maePp": 5.586148889261362,
+                "usualError": -1.72727636696861,
+                "candidateError": -1.72727636696861
+              },
+              {
+                "date": "2025-03-15",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 5.736004999999999,
+                "maePp": 10.965453686680112,
+                "usualError": -10.681403122655489,
+                "candidateError": -10.681403122655489
+              },
+              {
+                "date": "2025-03-16",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0,
+                "maePp": 5.343422368853465,
+                "usualError": -1.1065807597697912,
+                "candidateError": -1.1065807597697912
+              },
+              {
+                "date": "2025-03-17",
+                "start": 11,
+                "estimate": -0.7192188593135,
+                "change": 8.340150499999986,
+                "regret": 8.784854249999988,
+                "maePp": 6.832359365321254,
+                "usualError": -6.506384136506192,
+                "candidateError": -15.565753495819678
+              },
+              {
+                "date": "2025-03-18",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0,
+                "maePp": 4.099570494116391,
+                "usualError": -3.382076269929776,
+                "candidateError": -3.382076269929776
+              }
+            ]
+          },
+          {
+            "name": "Dispatch + rainfall, assumed monthly release",
+            "days": 12,
+            "first": "2025-03-07",
+            "last": "2025-03-18",
+            "maePp": 9.743476263243185,
+            "observedChangeKwh": 0,
+            "regretKwh": 0.6021377291666674,
+            "shifted": 0,
+            "improved": 0,
+            "worsened": 0,
+            "decisions": [
+              {
+                "date": "2025-03-07",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0,
+                "maePp": 10.484852431592062,
+                "usualError": -5.332460361547554,
+                "candidateError": -5.332460361547554
+              },
+              {
+                "date": "2025-03-08",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0,
+                "maePp": 14.698435883787297,
+                "usualError": -8.832138786937328,
+                "candidateError": -8.832138786937328
+              },
+              {
+                "date": "2025-03-09",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0.020452750000004016,
+                "maePp": 9.98128669807871,
+                "usualError": -7.991398282107404,
+                "candidateError": -7.991398282107404
+              },
+              {
+                "date": "2025-03-10",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": -7.105427357601002e-15,
+                "maePp": 8.969838507389966,
+                "usualError": -8.330962232334038,
+                "candidateError": -8.330962232334038
+              },
+              {
+                "date": "2025-03-11",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0,
+                "maePp": 9.963884915499154,
+                "usualError": -11.680074988837184,
+                "candidateError": -11.680074988837184
+              },
+              {
+                "date": "2025-03-12",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0.1357084999999998,
+                "maePp": 3.8748641599171387,
+                "usualError": -7.207007281002859,
+                "candidateError": -7.207007281002859
+              },
+              {
+                "date": "2025-03-13",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0.8887827500000043,
+                "maePp": 3.827090318098107,
+                "usualError": 0.9609308441353122,
+                "candidateError": 0.9609308441353122
+              },
+              {
+                "date": "2025-03-14",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 7.105427357601002e-15,
+                "maePp": 10.925450104904161,
+                "usualError": -7.3935276402532395,
+                "candidateError": -7.3935276402532395
+              },
+              {
+                "date": "2025-03-15",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 5.736004999999999,
+                "maePp": 15.783049695597501,
+                "usualError": -14.891047301237663,
+                "candidateError": -14.891047301237663
+              },
+              {
+                "date": "2025-03-16",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0,
+                "maePp": 10.449808620860024,
+                "usualError": -5.403034473593664,
+                "candidateError": -5.403034473593664
+              },
+              {
+                "date": "2025-03-17",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0.4447037500000022,
+                "maePp": 10.811002476712213,
+                "usualError": -10.760723374111627,
+                "candidateError": -10.760723374111627
+              },
+              {
+                "date": "2025-03-18",
+                "start": 17,
+                "estimate": 0,
+                "change": 0,
+                "regret": 0,
+                "maePp": 7.152151346481879,
+                "usualError": -6.728189415783987,
+                "candidateError": -6.728189415783987
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "inputDifferences": [
+      {
+        "site": "upperKotmale",
+        "meanDeltaMm": 0.16911049521322105,
+        "meanAbsoluteDeltaMm": 0.16911049521322105,
+        "maxAbsoluteDeltaMm": 0.9027351866628166
+      },
+      {
+        "site": "victoria",
+        "meanDeltaMm": 0.03168935508706173,
+        "meanAbsoluteDeltaMm": 0.06157018972241931,
+        "maxAbsoluteDeltaMm": 0.4456579229669444
+      }
+    ]
+  }
+}

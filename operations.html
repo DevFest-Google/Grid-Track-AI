@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Corporate operations · GridWise AI</title>
+  <link rel="stylesheet" href="/dashboard.css">
+  <script type="module" src="/operations-ui.mjs"></script>
+</head>
+<body class="operations">
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidebar">
+  <a class="brand" href="/"><span class="mark" aria-hidden="true">ϟ</span><span>GridWise <b>AI</b><small>ENERGY INTELLIGENCE</small></span></a>
+  <nav aria-label="Workspace">
+    <p class="eyebrow">Workspace</p>
+    <a href="/#overview">Grid overview</a><a href="/#optimiser">Energy optimiser</a>
+    <a href="/#models">Model insights</a><a href="/operations" aria-current="page">Operations</a>
+  </nav>
+  <div class="side-note"><span class="dot"></span><div>Sri Lanka grid<small>Research prototype</small></div></div>
+</aside>
+<main id="main">
+  <header class="top"><strong id="org-title">Corporate operations</strong><span class="zone">SLST · UTC+05:30</span></header>
+  <div class="workspace">
+    <div class="pagehead"><div><h1>Energy operations</h1><p>Plan, approve and record electricity-consuming activities.</p></div></div>
+    <p id="status" role="status"></p>
+    <div class="operation-tabs" role="group" aria-label="Operations views">
+      <button class="secondary" data-section="registry" aria-pressed="true">Activities</button>
+      <button class="secondary" data-section="planner" aria-pressed="false">Daily planner</button>
+      <button class="secondary" data-section="reporting" aria-pressed="false">Sustainability report</button>
+    </div>
+    <section id="registry">
+      <div class="optimiser-grid">
+        <article class="panel">
+          <h2>Activity library</h2>
+          <div id="activities"></div>
+          <details class="assistant">
+            <summary>Organisation settings</summary>
+            <form id="org">
+              <div class="fields">
+                <label>Organisation name<input name="name" required maxlength="80"></label>
+                <label>Power limit (kW, optional)<input type="number" min="0.001" max="10000000" step="any" name="capacityKw"></label>
+              </div>
+              <button type="submit" class="secondary">Save settings</button>
+            </form>
+          </details>
+        </article>
+        <article class="panel">
+          <h2 id="editor-title">Register an activity</h2>
+          <details class="assistant">
+            <summary>Describe one activity with Gemini</summary>
+            <label>Activity description<textarea id="activity-prompt" rows="4" maxlength="1200" placeholder="Describe one activity, its schedule and constraints."></textarea></label>
+            <p>Gemini receives this description. Review the extracted fields before saving.</p>
+            <button id="extract" class="secondary" type="button">Extract draft</button>
+          </details>
+          <label>Demonstration template
+            <select id="template"><option value="">Choose a template</option><option value="pump">Transfer pump</option><option value="cooling">Chilled water storage</option><option value="ventilation">Fixed ventilation</option></select>
+          </label>
+          <form id="activity">
+            <div class="fields">
+              <label>Name<input name="name" required maxlength="80"></label>
+              <label>Category<input name="category" required maxlength="80"></label>
+              <label>Rated power (kW)<input name="powerKw" type="number" min="0.001" max="1000000" step="any"></label>
+              <label>Measured reference (kWh/run)<input name="measuredKwh" type="number" min="0.001" step="any"></label>
+              <label>Duration (hours)<input name="duration" type="number" min="1" max="24" step="1" value="4" required></label>
+              <label>Usual start (hour)<input name="baseline" type="number" min="0" max="23" value="17" required></label>
+              <label>Earliest start (hour)<input name="earliest" type="number" min="0" max="23" value="7" required></label>
+              <label>Latest finish (hour)<input name="deadline" type="number" min="1" max="24" value="21" required></label>
+              <label>First date<input name="firstDate" type="date" required></label>
+              <label>Last date (optional)<input name="lastDate" type="date"></label>
+              <label>Recurrence<select name="recurrence"><option value="once">Once</option><option value="weekdays">Weekdays</option><option value="daily">Daily</option></select></label>
+              <label>Priority<select name="priority"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option></select></label>
+              <label>Schedule flexibility<select name="flexible"><option value="">Choose</option><option value="true">Flexible</option><option value="false">Fixed</option></select></label>
+              <label>Continuity<select name="continuous"><option value="">Choose</option><option value="true">Continuous</option><option value="false">Intermittent</option></select></label>
+            </div>
+            <details class="assistant">
+              <summary>Equipment and dependencies</summary>
+              <div class="fields">
+                <label>Shared equipment ID<input name="equipment" maxlength="80"></label>
+                <label>Predecessor<select name="dependency"></select></label>
+                <label>Equipment available from (hour)<input name="availableStart" type="number" min="0" max="23"></label>
+                <label>Equipment available until (hour)<input name="availableEnd" type="number" min="1" max="24"></label>
+              </div>
+              <label>Notes<textarea name="description" maxlength="300"></textarea></label>
+            </details>
+            <div class="operation-actions"><button type="submit">Save activity</button><button type="button" id="new-activity" class="secondary">Clear draft</button></div>
+          </form>
+        </article>
+      </div>
+    </section>
+    <section id="planner" hidden>
+      <article class="panel">
+        <h2>Daily schedule</h2><p>Generate each due activity once. Review the proposed start before approving it.</p>
+        <form id="plan" class="operations-filters">
+          <label>Date<input type="date" name="date" required></label>
+          <label>Record type<select name="mode"><option value="operational">Operational</option><option value="replay">Historical replay</option></select></label>
+          <button type="submit">Generate plan</button>
+        </form>
+      </article>
+      <div id="runs"></div>
+    </section>
+    <section id="reporting" hidden>
+      <article class="panel">
+        <h2>Tracked electricity and sustainability</h2>
+        <form id="report" class="operations-filters">
+          <label>From<input type="date" name="from" required></label>
+          <label>To<input type="date" name="to" required></label>
+          <label>Record type<select name="mode"><option value="operational">Operational</option><option value="replay">Historical replay</option></select></label>
+          <button type="submit">View report</button>
+        </form>
+        <div class="operation-actions" id="report-actions" hidden>
+          <a class="button secondary" id="csv">Download CSV</a>
+          <button class="secondary" id="print" type="button">Print report</button>
+          <button class="secondary" id="insight" type="button">Interpret with Gemini</button>
+        </div>
+      </article>
+      <article class="panel" id="report-body" hidden></article>
+    </section>
+  </div>
+</main>
+</body>
+</html>
