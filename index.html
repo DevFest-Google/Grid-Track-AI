@@ -27,7 +27,6 @@
     <div id="app" hidden>
       <div class="pagehead">
         <div><h1 id="page-title" tabindex="-1">Plan tomorrow’s pumping</h1><p id="page-description">Choose a lower-fossil operating window for a Sri Lankan facility while keeping the same pumping energy.</p></div>
-        <label class="profile-control">Replay or simulation<select id="mode"></select></label>
       </div>
       <section id="overview" class="view" aria-labelledby="page-title">
         <div class="overview-grid live-grid">
@@ -44,30 +43,10 @@
             <ul class="feed-list" id="live-feeds" aria-label="Provider status"></ul>
           </article>
         </div>
-        <section class="evidence-block" aria-labelledby="replay-heading">
-          <header class="section-head"><div><h2 id="replay-heading">Forecast evidence</h2><p>Compare a dated prediction against what the grid actually reported.</p></div><a class="subtle-link" href="#models">View model evaluation</a></header>
-          <div class="metrics" id="metrics"></div>
-          <div class="overview-grid">
-          <article class="panel">
-            <div class="panel-head"><div><h2 id="signal-title">Hourly grid profile</h2><p id="profile"></p></div><span class="badge" id="profile-kind"></span></div>
-            <div id="legend" class="legend"></div>
-            <div class="plot" id="chart"></div>
-            <label class="hour-control">Inspect hour <input id="hour" type="range" min="0" max="23" value="12"><output id="hour-label" for="hour"></output></label>
-            <p id="hour-values" class="hour-values"></p>
-            <details class="values"><summary>View hourly data table</summary><div class="table-wrap" id="hour-table"></div></details>
-          </article>
-          <article class="panel opportunity">
-            <h2>Replay decision</h2>
-            <p>See how the proposed shift compares with the usual run and the observed grid mix.</p>
-            <div id="opportunity" aria-live="polite"></div>
-            <a class="button" href="#optimiser">Review schedule <span aria-hidden="true">↗</span></a>
-          </article>
-          </div>
-        </section>
       </section>
       <section id="optimiser" class="view" aria-labelledby="page-title" hidden>
         <div class="optimiser-grid">
-          <article class="panel">
+          <article class="panel task-editor">
             <h2>Pumping requirements</h2>
             <p>Set the equipment load and the hours available in one day.</p>
             <details class="assistant">
@@ -78,6 +57,7 @@
             </details>
             <form id="job">
               <div class="fields">
+                <label class="span-fields">Task name<input name="name" value="Water pump" maxlength="60" required></label>
                 <label>Power (kW)<input name="powerKw" type="number" min="0.001" max="1000000" step="any" value="25" required></label>
                 <label>Runtime (hours)<input name="duration" type="number" min="1" max="24" value="4" required></label>
                 <label>Earliest start (SLST)<select name="earliest" data-first="0" data-last="23" data-default="7"></select></label>
@@ -85,20 +65,16 @@
                 <label>Usual start (SLST)<select name="baseline" data-first="0" data-last="23" data-default="17"></select></label>
               </div>
               <div class="button-group">
-                <button id="check-tomorrow" type="button">Plan tomorrow <span aria-hidden="true">→</span></button>
-                <button type="submit" class="secondary">Run replay or simulation</button>
+                <button id="check-tomorrow" type="submit">Plan tomorrow <span aria-hidden="true">→</span></button>
+                <button id="add-task" type="button" class="secondary">Add task to plan</button>
               </div>
             </form>
+            <p id="task-note" class="operator" role="status">Plan this task directly or add up to six tasks that share one resource.</p>
+            <div id="task-list"></div>
           </article>
-          <article class="panel">
-            <h2>Replay or simulated comparison</h2>
-            <p id="schedule-context"></p>
-            <div id="result" aria-live="polite"></div>
-            <p class="operator">Confirm tank reserves and equipment availability before making an operational change.</p>
-          </article>
-          <article class="panel live-planner" id="live-planner" hidden>
+          <article class="panel live-planner" id="live-planner">
             <h2>Tomorrow’s pumping plan</h2>
-            <div id="live-result" aria-live="polite"></div>
+            <div id="live-result" aria-live="polite"><p>Set the operating hours, then select Plan tomorrow to compare feasible windows.</p></div>
             <p>Confirm tank reserves and equipment availability before acting on this plan.</p>
             <p><a href="https://gendata.pucsl.gov.lk/home">PUCSL dispatch and storage</a> ·
               <a href="https://open-meteo.com/en/docs/ecmwf-api">ECMWF forecast via Open-Meteo</a></p>
@@ -106,11 +82,25 @@
         </div>
       </section>
       <section id="models" class="view" aria-labelledby="page-title" hidden>
+        <div class="model-grid source-evidence">
+          <article class="panel edge-green"><h2>Electricity generation by source</h2>
+            <p id="generation-context">Checking published PUCSL readings…</p><div id="generation-plot" class="plot source-plot"></div>
+            <div class="legend" id="generation-key"></div>
+            <details class="values" id="generation-detail" hidden><summary>Hourly generation readings</summary><div class="table-wrap" id="generation-table"></div></details>
+            <a href="https://gendata.pucsl.gov.lk/home">PUCSL actual dispatch ↗</a>
+          </article>
+          <article class="panel edge-yellow"><h2>Major reservoir storage</h2>
+            <p id="reservoir-context">Checking published PUCSL readings…</p><div id="reservoir-plot" class="plot source-plot"></div>
+            <details class="values" id="reservoir-detail" hidden><summary>Dated storage readings</summary><div class="table-wrap" id="reservoir-table"></div></details>
+            <a href="https://gendata.pucsl.gov.lk/home">PUCSL storage and rainfall ↗</a>
+          </article>
+        </div>
         <div class="method-grid">
           <article class="panel"><h2>Forecast the grid mix</h2>
             <p>Use the published PUCSL plan when it covers the job. Otherwise, a ridge regression forecasts hourly fossil share from recent dispatch, ECMWF solar and wind, and reservoir storage.</p>
             <p class="formula">(Coal MW + oil MW) ÷ reported generation MW</p>
             <p>The model estimates the hourly share of reported generation. It doesn’t forecast a plant’s output or carbon intensity directly.</p>
+            <p><a href="https://open-meteo.com/en/docs/single-runs-api">Archived ECMWF forecasts ↗</a></p>
           </article>
           <article class="panel"><h2>Choose a feasible window</h2>
             <p>Gemini extracts the job constraints for operator review. GridWise scores every continuous run between the earliest start and latest finish, keeping pump power and runtime fixed.</p>
@@ -126,6 +116,27 @@
             <button class="secondary" id="run-co2" type="button">Open CO₂ simulation</button>
           </article>
         </div>
+        <section class="evidence-block" id="replay" aria-labelledby="replay-heading">
+          <header class="section-head"><div><h2 id="replay-heading">Forecast checks</h2><p>Historical checks compare predicted and observed coal-and-oil share on a held-out day. The CO₂ simulation uses illustrative intensity values.</p></div>
+            <label class="profile-control">Example to inspect<select id="mode"></select></label>
+          </header>
+          <div class="metrics" id="metrics"></div>
+          <div class="overview-grid">
+            <article class="panel">
+              <div class="panel-head"><div><h2 id="signal-title">Observed and predicted coal-and-oil share</h2><p id="profile"></p></div><span class="badge" id="profile-kind"></span></div>
+              <div id="legend" class="legend"></div>
+              <div class="plot" id="chart"></div>
+              <label class="hour-control">Inspect hour <input id="hour" type="range" min="0" max="23" value="12"><output id="hour-label" for="hour"></output></label>
+              <p id="hour-values" class="hour-values"></p>
+              <details class="values"><summary>View hourly data table</summary><div class="table-wrap" id="hour-table"></div></details>
+            </article>
+            <article class="panel opportunity edge-red">
+              <h2>Example schedule comparison</h2><p id="schedule-context"></p>
+              <button type="button" class="secondary" id="run-replay">Run using the current task</button>
+              <div id="opportunity"></div><div id="result" aria-live="polite"></div>
+            </article>
+          </div>
+        </section>
         <article class="panel evaluation">
           <h2>December baseline evaluation</h2><p id="dec-context"></p>
           <div class="table-wrap" id="dec-table"></div>

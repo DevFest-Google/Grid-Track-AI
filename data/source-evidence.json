@@ -1,0 +1,262 @@
+{
+  "checkedAt": "2026-12-10T15:00:05.310Z",
+  "generation": {
+    "date": "2026-12-09",
+    "hourly": [
+      {
+        "Coal": 379.75,
+        "Oil": 94.25,
+        "Hydro": 1174.25,
+        "Wind": 72.5,
+        "Solar": 0,
+        "Other": 11
+      },
+      {
+        "Coal": 379.25,
+        "Oil": 92,
+        "Hydro": 1129.5,
+        "Wind": 71,
+        "Solar": 0,
+        "Other": 10.75
+      },
+      {
+        "Coal": 379.5,
+        "Oil": 92,
+        "Hydro": 1120.5,
+        "Wind": 72.5,
+        "Solar": 0,
+        "Other": 10.25
+      },
+      {
+        "Coal": 380,
+        "Oil": 92,
+        "Hydro": 1066,
+        "Wind": 78.25,
+        "Solar": 0,
+        "Other": 12.75
+      },
+      {
+        "Coal": 431,
+        "Oil": 109.25,
+        "Hydro": 1093.5,
+        "Wind": 73.5,
+        "Solar": 0,
+        "Other": 14
+      },
+      {
+        "Coal": 482.25,
+        "Oil": 148,
+        "Hydro": 1127.5,
+        "Wind": 81,
+        "Solar": 0.25,
+        "Other": 14.5
+      },
+      {
+        "Coal": 527.25,
+        "Oil": 148,
+        "Hydro": 1197.75,
+        "Wind": 92.75,
+        "Solar": 10.25,
+        "Other": 15.75
+      },
+      {
+        "Coal": 527.5,
+        "Oil": 163,
+        "Hydro": 1155.5,
+        "Wind": 96.5,
+        "Solar": 254.5,
+        "Other": 14.75
+      },
+      {
+        "Coal": 527.5,
+        "Oil": 190.5,
+        "Hydro": 1050.25,
+        "Wind": 77.75,
+        "Solar": 525,
+        "Other": 13.25
+      },
+      {
+        "Coal": 526.5,
+        "Oil": 153.5,
+        "Hydro": 957.75,
+        "Wind": 77,
+        "Solar": 742.75,
+        "Other": 15.25
+      },
+      {
+        "Coal": 508.5,
+        "Oil": 107.5,
+        "Hydro": 1106,
+        "Wind": 76,
+        "Solar": 777.25,
+        "Other": 15.5
+      },
+      {
+        "Coal": 526,
+        "Oil": 150,
+        "Hydro": 1049.25,
+        "Wind": 82.5,
+        "Solar": 630.75,
+        "Other": 16
+      },
+      {
+        "Coal": 525.5,
+        "Oil": 150,
+        "Hydro": 947.25,
+        "Wind": 83.25,
+        "Solar": 581.25,
+        "Other": 17
+      },
+      {
+        "Coal": 527,
+        "Oil": 168.5,
+        "Hydro": 972.5,
+        "Wind": 68.75,
+        "Solar": 520.25,
+        "Other": 16.5
+      },
+      {
+        "Coal": 528.5,
+        "Oil": 308.5,
+        "Hydro": 1130,
+        "Wind": 82.5,
+        "Solar": 512.25,
+        "Other": 16.75
+      },
+      {
+        "Coal": 528,
+        "Oil": 461.75,
+        "Hydro": 1170,
+        "Wind": 78.75,
+        "Solar": 418.5,
+        "Other": 16.75
+      },
+      {
+        "Coal": 529,
+        "Oil": 565.25,
+        "Hydro": 1226.25,
+        "Wind": 73.75,
+        "Solar": 186,
+        "Other": 16.75
+      },
+      {
+        "Coal": 528.25,
+        "Oil": 584.75,
+        "Hydro": 1339,
+        "Wind": 61,
+        "Solar": 9,
+        "Other": 14
+      },
+      {
+        "Coal": 528.25,
+        "Oil": 677,
+        "Hydro": 1405.75,
+        "Wind": 51.5,
+        "Solar": 0,
+        "Other": 16.25
+      },
+      {
+        "Coal": 522.75,
+        "Oil": 630.5,
+        "Hydro": 1307.25,
+        "Wind": 47,
+        "Solar": 0,
+        "Other": 16
+      },
+      {
+        "Coal": 483.75,
+        "Oil": 474,
+        "Hydro": 1306.25,
+        "Wind": 50,
+        "Solar": 0,
+        "Other": 16.5
+      },
+      {
+        "Coal": 440.5,
+        "Oil": 381,
+        "Hydro": 1266.25,
+        "Wind": 52,
+        "Solar": 0,
+        "Other": 16.75
+      },
+      {
+        "Coal": 431.75,
+        "Oil": 224,
+        "Hydro": 1245.25,
+        "Wind": 51,
+        "Solar": 0,
+        "Other": 16.5
+      },
+      {
+        "Coal": 419.5,
+        "Oil": 105.25,
+        "Hydro": 1192.5,
+        "Wind": 59.75,
+        "Solar": 0,
+        "Other": 15.75
+      }
+    ]
+  },
+  "reservoirs": [
+    {
+      "date": "2026-11-26",
+      "storageGwh": 1153.7,
+      "coverage": "Six major reservoirs"
+    },
+    {
+      "date": "2026-11-27",
+      "storageGwh": 1158.6,
+      "coverage": "Six major reservoirs"
+    },
+    {
+      "date": "2026-11-28",
+      "storageGwh": 1161.4,
+      "coverage": "Six major reservoirs"
+    },
+    {
+      "date": "2026-11-30",
+      "storageGwh": 1153.6,
+      "coverage": "Six major reservoirs"
+    },
+    {
+      "date": "2026-12-01",
+      "storageGwh": 1157.1,
+      "coverage": "Six major reservoirs"
+    },
+    {
+      "date": "2026-12-02",
+      "storageGwh": 1158.8999999999999,
+      "coverage": "Six major reservoirs"
+    },
+    {
+      "date": "2026-12-03",
+      "storageGwh": 1159.2,
+      "coverage": "Six major reservoirs"
+    },
+    {
+      "date": "2026-12-04",
+      "storageGwh": 1163.2,
+      "coverage": "Six major reservoirs"
+    },
+    {
+      "date": "2026-12-05",
+      "storageGwh": 1172.2,
+      "coverage": "Six major reservoirs"
+    },
+    {
+      "date": "2026-12-06",
+      "storageGwh": 1176.3000000000002,
+      "coverage": "Six major reservoirs"
+    },
+    {
+      "date": "2026-12-07",
+      "storageGwh": 1186.4,
+      "coverage": "Six major reservoirs"
+    },
+    {
+      "date": "2026-12-08",
+      "storageGwh": 1196.8000000000002,
+      "coverage": "Six major reservoirs"
+    }
+  ]
+}

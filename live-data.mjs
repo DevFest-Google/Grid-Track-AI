@@ -57,12 +57,14 @@ function plantCodes(plants) {
   return codes;
 }
 
-function latestActualMix(rows, plants, stamp) {
-  const codes = plantCodes(plants);
+const fuelGroup = code => fossil.has(code) ? code === 'coal' ? 'Coal' : 'Oil' :
+  code.includes('hydro') ? 'Hydro' : code.includes('solar') ? 'Solar' : code.includes('wind') ? 'Wind' : 'Other';
+const generationSources = ['Coal', 'Oil', 'Hydro', 'Wind', 'Solar', 'Other'];
+function observedMix(rows, codes) {
   const readings = new Map();
   for (const row of rows) {
     const mw = row.dispatchValueInMW;
-    if (Date.parse(row.reportTimestamp) !== stamp || !Number.isFinite(mw)) continue;
+    if (!Number.isFinite(mw)) continue;
     const code = codes.get(row.powerPlantId);
     if (code === 'bess') continue;
     if (!knownGeneration.has(code) || (readings.has(row.powerPlantId) && readings.get(row.powerPlantId).mw !== mw)) return null;
@@ -72,7 +74,29 @@ function latestActualMix(rows, plants, stamp) {
   if (!contributions.some(row => row.code === 'coal') || !contributions.some(row => row.code === 'major-hydro')) return null;
   const totalMw = contributions.reduce((sum, row) => sum + row.mw, 0);
   const fossilMw = contributions.reduce((sum, row) => sum + (fossil.has(row.code) ? row.mw : 0), 0);
-  return totalMw > 0 && fossilMw >= 0 && fossilMw <= totalMw ? { totalMw, fossilShare: fossilMw / totalMw } : null;
+  if (!(totalMw > 0 && fossilMw >= 0 && fossilMw <= totalMw)) return null;
+  const sources = Object.fromEntries(generationSources.map(label => [label, 0]));
+  for (const { code, mw } of contributions) sources[fuelGroup(code)] += mw;
+  return { totalMw, fossilShare: fossilMw / totalMw, sources };
+}
+
+function generationEvidence(rows, plants, recent) {
+  if (!recent || !Array.isArray(plants)) return { mix: null, generation: null };
+  const codes = plantCodes(plants);
+  const last = Date.parse(recent);
+  const date = localDate(last - 1);
+  const start = Date.parse(date) - offset;
+  const grouped = Map.groupBy(rows.filter(row => {
+    const stamp = Date.parse(row.reportTimestamp);
+    return stamp > start && stamp <= last;
+  }), row => Date.parse(row.reportTimestamp));
+  const hourly = Array.from({ length: 24 }, (_, i) => {
+    const slots = [1, 2, 3, 4].map(step => observedMix(grouped.get(start + i * hour + step * quarter) ?? [], codes));
+    if (slots.some(value => value === null)) return null;
+    return Object.fromEntries(generationSources.map(label =>
+      [label, slots.reduce((sum, slot) => sum + slot.sources[label], 0) / slots.length]));
+  });
+  return { mix: observedMix(grouped.get(last) ?? [], codes), generation: { date, hourly } };
 }
 
 export function dispatchProfile(rows, plants, start, actual = false) {
@@ -144,20 +168,20 @@ async function weatherFor(date) {
 let cached;
 let pending;
 const majorReservoirs = ['Castlereigh', 'Maussakele', 'Kotmale', 'Victoria', 'Randenigala', 'Samanala Wewa'];
-function latestReservoir(rows, today) {
+function reservoirHistory(rows, today) {
   const dated = Map.groupBy(rows.filter(row => typeof row.reportDate === 'string' &&
     Number.isFinite(Date.parse(row.reportDate)) && Number.isFinite(row.storageInGwh) && row.storageInGwh > 0 &&
     row.reportDate.slice(0, 10) <= today), row => row.reportDate.slice(0, 10));
-  for (const [date, entries] of [...dated].sort(([a], [b]) => b.localeCompare(a))) {
+  return [...dated].sort(([a], [b]) => a.localeCompare(b)).flatMap(([date, entries]) => {
     const named = Map.groupBy(entries, row => row.reservoirName);
     const aggregate = named.get('Major Reservoirs');
-    if (aggregate?.length === 1) return { date, storageGwh: aggregate[0].storageInGwh, coverage: 'Reported aggregate' };
+    if (aggregate?.length === 1) return [{ date, storageGwh: aggregate[0].storageInGwh, coverage: 'Reported aggregate' }];
     if (majorReservoirs.every(name => named.get(name)?.length === 1)) {
-      return { date, storageGwh: majorReservoirs.reduce((sum, name) => sum + named.get(name)[0].storageInGwh, 0),
-        coverage: 'Six major reservoirs' };
+      return [{ date, storageGwh: majorReservoirs.reduce((sum, name) => sum + named.get(name)[0].storageInGwh, 0),
+        coverage: 'Six major reservoirs' }];
     }
-  }
-  return null;
+    return [];
+  });
 }
 
 let coefficients;
@@ -194,7 +218,7 @@ function fallbackForecast(date, forecast, actual, storage, plants, now) {
     }
   }
   if (!day2 || week.length < 5) return { reason: 'The fallback requires the two-day dispatch profile and five usable profiles from the last seven eligible days.' };
-  const reservoir = latestReservoir(storage, iso(stamp - 2 * day).slice(0, 10));
+  const reservoir = reservoirHistory(storage, iso(stamp - 2 * day).slice(0, 10)).at(-1);
   if (!reservoir || stamp - Date.parse(reservoir.date) > 7 * day) {
     return { reason: 'The fallback requires a complete reservoir reading dated two to seven days before the target.' };
   }
@@ -224,12 +248,14 @@ export async function getLiveSnapshot() {
       .filter(row => Number.isFinite(row.dispatchValueInMW)).map(row => Date.parse(row.reportTimestamp))
       .filter(time => Number.isFinite(time) && time <= now) : [];
     const recent = actualTimes.length ? iso(Math.max(...actualTimes)) : null;
+    const { mix, generation } = generationEvidence(actual.value ?? [], plants.value, recent);
+    const reservoirs = reservoirHistory(storage.value ?? [], localDate(now));
     const snapshot = { date, checkedAt: iso(Date.now()),
       weather: forecast.status === 'fulfilled' ? forecast.value.summary : null,
       actualLatestAt: recent,
-      actualMix: recent && Array.isArray(plants.value) ? latestActualMix(actual.value, plants.value, Date.parse(recent)) : null,
+      actualMix: mix, generation,
       actualAvailable: actual.status === 'fulfilled',
-      reservoir: storage.status === 'fulfilled' ? latestReservoir(storage.value, localDate(now)) : null,
+      reservoir: reservoirs.at(-1) ?? null, reservoirs,
       reservoirAvailable: storage.status === 'fulfilled',
       plan: plan.status === 'fulfilled' ? plan.value : null,
       fallbackForecast: fallbackForecast(date, forecast.value, actual.value, storage.value, plants.value, now),
@@ -272,6 +298,53 @@ export function planPump(input, snapshot) {
   const option = schedule(input, snapshot.plan.map(value => value ?? 0), 1);
   if (usualFeasible && option.change >= -1e-8) return { status: 'hold', source: 'pucsl-plan', start: input.baseline };
   return { status: 'planned', source: 'pucsl-plan', ...option };
+}
+
+export function validateBatch(tasks) {
+  if (!Array.isArray(tasks) || tasks.length < 1 || tasks.length > 6) throw new Error('Add between one and six tasks.');
+  return tasks.map(({ name, powerKw, duration, earliest, deadline, baseline }) => {
+    const label = typeof name === 'string' ? name.trim() : '';
+    if (!label || label.length > 60) throw new Error('Enter a task name up to 60 characters.');
+    const job = { name: label, powerKw, duration, earliest, deadline, baseline };
+    schedule(job);
+    if (baseline < earliest || baseline + duration > deadline) throw new Error(label + ': the usual run must fit the allowed window.');
+    return job;
+  });
+}
+
+export function planBatch(tasks, snapshot) {
+  const candidates = tasks.map(task => {
+    const fullPlan = snapshot.plan?.slice(task.earliest, task.deadline).every(Number.isFinite);
+    const profile = fullPlan ? { plan: snapshot.plan } : { fallbackForecast: snapshot.fallbackForecast };
+    const usual = { name: task.name, start: task.baseline, finish: task.baseline + task.duration,
+      change: 0, source: 'usual', energyKwh: task.powerKw * task.duration };
+    const options = [usual];
+    for (let start = task.earliest; start + task.duration <= task.deadline; start++) {
+      if (start === task.baseline) continue;
+      const choice = planPump({ ...task, earliest: start, deadline: start + task.duration }, profile);
+      if (choice.status === 'planned' && choice.change < -1e-8) options.push({ ...choice, name: task.name });
+    }
+    return new Map(options.map(choice => [choice.start, choice]));
+  });
+  const all = (1 << tasks.length) - 1;
+  const states = Array.from({ length: 25 }, () => new Map());
+  states[0].set(0, { change: 0, runs: [] });
+  for (let hour = 0; hour <= 24; hour++) {
+    for (const [mask, state] of states[hour]) {
+      if (hour < 24 && state.change < (states[hour + 1].get(mask)?.change ?? Infinity)) states[hour + 1].set(mask, state);
+      for (const [i, windows] of candidates.entries()) {
+        const choice = windows.get(hour);
+        if (!choice || (mask & (1 << i))) continue;
+        const next = mask | (1 << i);
+        const change = state.change + choice.change;
+        const destination = states[choice.finish];
+        if (change < (destination.get(next)?.change ?? Infinity)) destination.set(next, { change, runs: [...state.runs, choice] });
+      }
+    }
+  }
+  const result = states[24].get(all);
+  if (!result) return { status: 'review', reason: 'The tasks cannot all fit on one shared resource using supported windows. Adjust the usual starts or widen the allowed windows.' };
+  return { status: 'planned', ...result };
 }
 
 export async function getObservedDispatch(date) {

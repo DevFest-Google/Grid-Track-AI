@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { scenario, schedule } from './schedule.mjs';
 import { loadForecast } from './forecast.mjs';
 import { conservativeDecision } from './decision-policy.mjs';
-import { getLiveSnapshot, getObservedDispatch, planPump } from './live-data.mjs';
+import { getLiveSnapshot, getObservedDispatch, planBatch, planPump, validateBatch } from './live-data.mjs';
 import { inventoryFactor, openOperations, reportCsv } from './operations.mjs';
 import { cloudOperationsStore, googleRequest } from './google-cloud.mjs';
 
@@ -125,6 +125,12 @@ const send = (response, status, payload) => {
   response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
   response.end(JSON.stringify(payload));
 };
+let sourceEvidence = null;
+try {
+  sourceEvidence = JSON.parse(await readFile(new URL('./data/source-evidence.json', import.meta.url), 'utf8'));
+} catch (error) {
+  if (error.code !== 'ENOENT') console.error('Stored source evidence could not be loaded.');
+}
 const archived = new Map();
 for (const [file, source] of [
   ['data/fossil-share-dec-2024.json', 'PUCSL December 2024 dispatch archive'],
@@ -170,7 +176,7 @@ createServer(async (request, response) => {
   }
   if (request.method === 'GET' && request.url === '/config') {
     return send(response, 200, { scenario, forecast, weatherReplay, weatherSummary, guardedReplay, followupSummary,
-      geminiConfigured, publicDemo, inventoryFactor });
+      geminiConfigured, publicDemo, inventoryFactor, sourceEvidence });
   }
   if (request.method === 'GET' && url.pathname === '/live-status') {
     try {
@@ -247,10 +253,11 @@ createServer(async (request, response) => {
         worsened: report.worsened, note: note.note.slice(0, 480) });
     }
     if (request.url === '/tomorrow') {
-      schedule(input);
+      const tasks = Object.hasOwn(input, 'tasks') ? validateBatch(input.tasks) : null;
+      if (!tasks) schedule(input);
       const snapshot = await getLiveSnapshot();
-      const { plan, fallbackForecast, ...sources } = snapshot;
-      return send(response, 200, { ...sources, decision: planPump(input, snapshot) });
+      const { plan, fallbackForecast, generation, reservoirs, ...sources } = snapshot;
+      return send(response, 200, { ...sources, ...(tasks ? { batch: planBatch(tasks, snapshot) } : { decision: planPump(input, snapshot) }) });
     }
     if (request.url === '/schedule') {
       if (['forecast', 'weather', 'guarded'].includes(input.mode)) {

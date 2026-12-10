@@ -26,8 +26,14 @@ let selected;
 let scheduleVersion = 0;
 let formVersion = 0;
 let pending = false;
-let awaitingReview = false;
+const tasks = [];
+let editTask = -1;
 let scheduledWindow;
+
+function readJob() {
+  const { name, ...numbers } = Object.fromEntries(new FormData(form));
+  return { name: name.trim(), ...Object.fromEntries(Object.entries(numbers).map(([key, value]) => [key, Number(value)])) };
+}
 
 for (const select of form.querySelectorAll('select[data-first]')) {
   for (let value = Number(select.dataset.first); value <= Number(select.dataset.last); value++) {
@@ -44,7 +50,6 @@ function route(focus = false) {
   $('#location').textContent = name;
   $('#page-title').textContent = title;
   $('#page-description').textContent = description;
-  $('.profile-control').hidden = view === 'models';
   document.querySelectorAll('.view').forEach(section => { section.hidden = section.id !== view; });
   document.querySelectorAll('nav a').forEach(link => {
     if (link.hash === '#' + view) link.setAttribute('aria-current', 'page');
@@ -54,8 +59,9 @@ function route(focus = false) {
     $('#page-title').focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }
-  if (view === 'overview') {
+  if (view === 'overview' || view === 'models') {
     drawChart();
+    if (lastLive && view === 'models') renderSourceEvidence(lastLive);
     if (config) refreshFeeds();
   }
 }
@@ -161,10 +167,10 @@ function showProfile() {
   if (cautious) series.push({ label: 'Calendar + dispatch check',
     values: replay.agreementShares.map(value => value * 100), style: 'agreement' });
   selected = { replay, series, unit: replay ? '%' : 'g CO₂/kWh', max: replay ? 100 : Math.ceil(Math.max(...config.scenario) / 200) * 200 };
-  $('#signal-title').textContent = replay ? 'Hourly fossil generation share' : 'Hourly carbon intensity';
+  $('#signal-title').textContent = replay ? 'Observed and predicted coal-and-oil share' : 'Illustrative hourly carbon intensity';
   $('#profile-kind').textContent = replay ? 'Historical replay' : 'Simulation';
   $('#profile').textContent = replay
-    ? dateLabel(replay.date) + ' · PUCSL reported generation · ' + replay.model
+    ? dateLabel(replay.date) + ' · Held-out example from PUCSL · ' + replay.model
     : 'Illustrative 24-hour profile · Energy-related intensity';
   $('#schedule-context').textContent = replay ? dateLabel(replay.date) + ' · Historical replay · SLST' : 'Simulated intensity · SLST';
   const values = series[0].values;
@@ -382,7 +388,7 @@ async function compare() {
   const version = ++scheduleVersion;
   scheduledWindow = undefined;
   drawChart();
-  const input = Object.fromEntries([...new FormData(form)].map(([key, value]) => [key, Number(value)]));
+  const input = readJob();
   result.textContent = 'Comparing feasible schedules…';
   opportunity.textContent = 'Comparing feasible schedules…';
   try {
@@ -396,7 +402,6 @@ async function compare() {
 }
 
 const liveButton = $('#check-tomorrow');
-const livePlanner = $('#live-planner');
 const liveResult = $('#live-result');
 const liveClock = new Intl.DateTimeFormat('en-GB', {
   dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Colombo',
@@ -404,6 +409,93 @@ const liveClock = new Intl.DateTimeFormat('en-GB', {
 const feedButton = $('#refresh-feeds');
 let feedRequest;
 let lastFeedCheck = 0;
+let lastLive;
+function showSeries(target, labels, lines, unit, zeroBased = true) {
+  const container = $(target);
+  const values = lines.flatMap(line => line.values.filter(Number.isFinite));
+  container.replaceChildren();
+  if (!values.length) return;
+  const width = 480, height = 190, left = 48, right = width - 34, top = 17, bottom = 158;
+  const upper = Math.max(...values);
+  const lowest = Math.min(...values);
+  const lower = zeroBased ? Math.min(0, lowest) : lowest - Math.max(10, (upper - lowest) * .15);
+  const span = Math.max(upper - lower, 1);
+  const x = index => left + index * (right - left) / Math.max(1, labels.length - 1);
+  const y = value => bottom - (value - lower) * (bottom - top) / span;
+  const svg = svgElement('svg', { viewBox: '0 0 480 190', role: 'img', 'aria-label': unit + ' by reported time' });
+  for (const fraction of [0, .25, .5, .75, 1]) {
+    const value = lower + fraction * span;
+    const lineY = y(value);
+    svg.append(svgElement('line', { x1: left, x2: right, y1: lineY, y2: lineY, class: 'chart-grid' }),
+      svgElement('text', { x: left - 6, y: lineY + 4, 'text-anchor': 'end' }, Math.round(value)));
+  }
+  for (const i of new Set([0, Math.floor(labels.length / 3), Math.floor(labels.length * 2 / 3), labels.length - 1])) {
+    svg.append(svgElement('text', { x: x(i), y: height - 8, 'text-anchor': 'middle' }, labels[i]));
+  }
+  for (const line of lines) {
+    let path = '';
+    let continuous = false;
+    line.values.forEach((value, i) => {
+      if (!Number.isFinite(value)) { continuous = false; return; }
+      path += (continuous ? ' L ' : ' M ') + x(i) + ' ' + y(value);
+      continuous = true;
+      if (lines.length === 1) svg.append(svgElement('circle', { cx: x(i), cy: y(value), r: 3, fill: line.color }));
+    });
+    svg.append(svgElement('path', { d: path, fill: 'none', stroke: line.color, 'stroke-width': 2 }));
+  }
+  container.append(svg);
+}
+
+function renderSourceEvidence(data) {
+  const sources = ['Coal', 'Oil', 'Hydro', 'Wind', 'Solar', 'Other'];
+  const colors = ['#f18b91','#eba678','#81d7b4','#8babee','#edca79','#aaaaaf'];
+  const saved = config.sourceEvidence;
+  const liveGeneration = data.generation?.hourly.some(Boolean);
+  const generation = liveGeneration ? data.generation : saved?.generation;
+  const hasGeneration = Boolean(generation?.hourly.some(Boolean));
+  $('#generation-context').textContent = hasGeneration ?
+    dateLabel(generation.date) + ' · hourly means in MW from published 15-minute readings · battery excluded' +
+      (liveGeneration ? '.' : ' · saved PUCSL snapshot.') :
+    'PUCSL returned no complete hourly records in this check.';
+  $('#generation-detail').hidden = !hasGeneration;
+  if (hasGeneration) {
+    const hours = generation.hourly.map((_, i) => time(i));
+    showSeries('#generation-plot', hours, sources.map((name, i) => ({
+      color: colors[i], values: generation.hourly.map(row => row?.[name] ?? null),
+    })), 'Generation in MW');
+    $('#generation-key').replaceChildren(...sources.map((name, i) => {
+      const item = element('span'), key = element('i');
+      key.style.borderColor = colors[i];
+      item.append(key, document.createTextNode(name));
+      return item;
+    }));
+    $('#generation-table').replaceChildren(table(['SLST', ...sources.map(name => name + ' MW')],
+      generation.hourly.map((row, i) => [hours[i], ...sources.map(name => row ? row[name].toFixed(1) : '—')])));
+  } else {
+    $('#generation-plot').replaceChildren();
+    $('#generation-key').replaceChildren();
+  }
+  const useSavedStorage = (data.reservoirs?.length ?? 0) < 2 && Boolean(saved?.reservoirs?.length);
+  const history = (useSavedStorage ? saved.reservoirs : data.reservoirs) ?? [];
+  $('#reservoir-detail').hidden = !history.length;
+  $('#reservoir-context').textContent = history.length ? 'Published daily storage in GWh across the six major reservoirs' +
+    (useSavedStorage ? ' · saved PUCSL snapshot.' : '.') :
+    'PUCSL returned no complete storage readings in this check.';
+  if (history.length) {
+    const byDate = new Map(history.map(row => [row.date, row.storageGwh]));
+    const start = Date.parse(history[0].date), end = Date.parse(history.at(-1).date);
+    const dayMs = 86400000;
+    const dates = Array.from({ length: (end - start) / dayMs + 1 }, (_, i) =>
+      new Date(start + i * dayMs).toISOString().slice(0, 10));
+    showSeries('#reservoir-plot', dates.map(date => new Intl.DateTimeFormat('en-GB', {
+      day: 'numeric', month: 'short', timeZone: 'UTC',
+    }).format(new Date(date))), [{ color: '#81d7b4', values: dates.map(date => byDate.get(date) ?? null) }], 'Stored energy in GWh', false);
+    $('#reservoir-table').replaceChildren(table(['Date', 'Storage (GWh)', 'Coverage'],
+      history.map(row => [dateLabel(row.date), row.storageGwh.toFixed(1), row.coverage])));
+  } else {
+    $('#reservoir-plot').replaceChildren();
+  }
+}
 function feedRow(name, url, detail, status) {
   const row = element('li', undefined, 'feed-row');
   const description = element('div');
@@ -473,9 +565,11 @@ function refreshFeeds(force = false) {
   const version = formVersion;
   preview.hidden = true;
   feedRequest = requestJson('/live-status').then(async data => {
+    lastLive = data;
     renderFeeds(data);
-    if (version !== formVersion || awaitingReview || !form.checkValidity()) return;
-    const job = Object.fromEntries([...new FormData(form)].map(([key, value]) => [key, Number(value)]));
+    renderSourceEvidence(data);
+    if (version !== formVersion || tasks.length || !form.checkValidity()) return;
+    const job = readJob();
     const result = await requestJson('/tomorrow', job).catch(() => null);
     if (!result) return;
     const { date, decision } = result;
@@ -498,24 +592,84 @@ function refreshFeeds(force = false) {
 }
 feedButton.addEventListener('click', () => refreshFeeds(true));
 window.setInterval(() => {
-  if (!document.hidden && !$('#overview').hidden && config) refreshFeeds();
+  if (!document.hidden && (!$('#overview').hidden || !$('#models').hidden) && config) refreshFeeds();
 }, 30000);
 $('#run-co2').addEventListener('click', () => {
   mode.value = 'scenario';
   mode.dispatchEvent(new Event('change'));
-  location.hash = 'optimiser';
+  $('#replay').scrollIntoView({ block: 'start' });
 });
-liveButton.addEventListener('click', async () => {
+function resetLiveResult() {
+  $('#live-preview').hidden = true;
+  liveResult.replaceChildren(element('p', 'Select Plan tomorrow to compare the current requirements.'));
+}
+function renderTasks() {
+  const list = $('#task-list');
+  $('#add-task').textContent = editTask < 0 ? 'Add task to plan' : 'Update task';
+  $('#add-task').disabled = editTask < 0 && tasks.length >= 6;
+  liveButton.textContent = tasks.length ? 'Plan ' + tasks.length + ' task' + (tasks.length === 1 ? '' : 's') + ' →' : 'Plan tomorrow →';
+  $('#task-note').textContent = tasks.length ? 'Added tasks share one resource. Add or update the fields above to include edits.' :
+    'Plan this task directly or add up to six tasks that share one resource.';
+  list.replaceChildren(...tasks.map((job, i) => {
+    const row = element('div', undefined, 'task-row');
+    const label = element('div');
+    label.append(element('strong', job.name), element('small', job.duration + ' h · ' + job.powerKw + ' kW · usual ' + time(job.baseline)));
+    const edit = element('button', 'Edit', 'secondary compact');
+    const remove = element('button', 'Remove', 'secondary compact');
+    edit.addEventListener('click', () => {
+      editTask = i;
+      Object.entries(job).forEach(([key, value]) => { form.elements.namedItem(key).value = value; });
+      renderTasks();
+      form.elements.namedItem('name').focus();
+    });
+    remove.addEventListener('click', () => {
+      tasks.splice(i, 1);
+      editTask = -1;
+      formVersion++;
+      renderTasks();
+      resetLiveResult();
+    });
+    row.append(label, edit, remove);
+    return row;
+  }));
+}
+$('#add-task').addEventListener('click', () => {
   if (!form.reportValidity()) return;
+  const job = readJob();
+  if (!job.name || job.baseline < job.earliest || job.baseline + job.duration > job.deadline) {
+    $('#task-note').textContent = 'Name the task and keep its usual run inside its allowed window.';
+    return;
+  }
+  if (editTask < 0) tasks.push(job);
+  else tasks[editTask] = job;
+  editTask = -1;
+  formVersion++;
+  renderTasks();
+  resetLiveResult();
+});
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (editTask >= 0) {
+    $('#task-note').textContent = 'Select Update task before planning.';
+    return;
+  }
   const requestedForm = formVersion;
-  const input = Object.fromEntries([...new FormData(form)].map(([key, value]) => [key, Number(value)]));
+  const input = tasks.length ? { tasks: tasks.slice() } : readJob();
   liveButton.disabled = true;
-  livePlanner.hidden = false;
   liveResult.textContent = 'Checking Open-Meteo and PUCSL…';
-  livePlanner.scrollIntoView({ block: 'nearest' });
   try {
     const data = await requestJson('/tomorrow', input);
     if (requestedForm !== formVersion) return;
+    if (data.batch) {
+      const batch = data.batch;
+      const context = element('p', dateLabel(data.date) + ' · one shared resource · SLST');
+      if (batch.status === 'review') liveResult.replaceChildren(context, element('p', batch.reason, 'decision-review'));
+      else liveResult.replaceChildren(context, table(['Task', 'Window', 'Energy', 'Decision source'],
+        batch.runs.map(row => [row.name, time(row.start) + '–' + time(row.finish), row.energyKwh.toFixed(1) + ' kWh',
+          row.source === 'pucsl-plan' ? 'Published plan' : row.source === 'weather-fallback' ? 'Weather-aware forecast' : 'Usual schedule'])),
+      element('p', signed(batch.change) + ' kWh estimated fossil-weighted use versus the usual starts.', 'decision-good'));
+      return;
+    }
     const { decision } = data;
     const window = decision.start === null ? '' : time(decision.start) + '–' + time(decision.start + input.duration);
     const advice = decision.status === 'planned'
@@ -524,7 +678,7 @@ liveButton.addEventListener('click', async () => {
         : 'Review the schedule with the operator. The usual window falls outside the available hours.';
     liveResult.replaceChildren(
       element('p', dateLabel(data.date) + ' · checked ' + liveClock.format(new Date(data.checkedAt)) + ' SLST'),
-      element('strong', advice),
+      element('strong', advice, decision.status === 'planned' ? 'decision-good' : decision.status === 'hold' ? 'decision-hold' : 'decision-review'),
       ...(decision.source === 'weather-fallback' ? [element('p', 'Experimental weather-aware fallback · dispatch through ' +
         dateLabel(decision.dispatchDates[0]) + ' · reservoir observation ' + dateLabel(decision.reservoirDate) +
         ' · both models must predict more than ' + decision.minimumBenefit.toFixed(2) + ' kWh of improvement.')] : []),
@@ -548,17 +702,12 @@ liveButton.addEventListener('click', async () => {
     liveButton.disabled = false;
   }
 });
-form.addEventListener('input', () => { livePlanner.hidden = $('#live-preview').hidden = true; });
-
-form.addEventListener('submit', event => {
-  event.preventDefault();
-  awaitingReview = false;
-  compare();
-});
+form.addEventListener('input', resetLiveResult);
+$('#run-replay').addEventListener('click', compare);
 mode.addEventListener('change', () => {
   clearSchedule();
   showProfile();
-  if (!awaitingReview) form.requestSubmit();
+  compare();
 });
 
 interpret.addEventListener('click', async () => {
@@ -583,9 +732,8 @@ interpret.addEventListener('click', async () => {
       if (field) field.value = value;
     }
     clearSchedule();
-    awaitingReview = true;
-    livePlanner.hidden = $('#live-preview').hidden = true;
-    $('#gemini-status').textContent = 'Review the five extracted values, then select Compare schedules to confirm them.';
+    resetLiveResult();
+    $('#gemini-status').textContent = 'Review the five extracted values, then plan this task or add it to the list.';
   } catch (error) {
     $('#gemini-status').textContent = error.message;
   } finally {
@@ -599,10 +747,11 @@ async function initialise() {
   $('#load-message').textContent = 'Loading grid profiles…';
   try {
     config = await requestJson('/config');
-    mode.replaceChildren(new Option('Simulated carbon intensity', 'scenario'));
-    if (config.forecast) mode.add(new Option('PUCSL historical replay', 'forecast'));
-    if (config.weatherReplay) mode.add(new Option('Weather-aware backtest replay', 'weather'));
-    if (config.guardedReplay) mode.add(new Option('March 2025 · cautious scheduling replay', 'guarded'));
+    if (config.sourceEvidence) renderSourceEvidence({});
+    mode.replaceChildren(new Option('CO₂ calculation · illustration', 'scenario'));
+    if (config.forecast) mode.add(new Option('December 2024 · prior-day baseline', 'forecast'));
+    if (config.weatherReplay) mode.add(new Option('February 2025 · weather and storage check', 'weather'));
+    if (config.guardedReplay) mode.add(new Option('March 2025 · conservative policy check', 'guarded'));
     mode.value = config.weatherReplay ? 'weather' : config.forecast ? 'forecast' : 'scenario';
     populateEvidence();
     interpret.disabled = !config.geminiConfigured;
@@ -615,7 +764,6 @@ async function initialise() {
     route();
     showProfile();
     $('#load-state').hidden = true;
-    form.requestSubmit();
   } catch {
     $('#app').hidden = true;
     $('#load-message').textContent = 'Grid profiles could not be loaded. Check the local server and retry.';
