@@ -180,11 +180,13 @@ createServer(async (request, response) => {
   }
   if (request.method === 'GET' && url.pathname === '/live-status') {
     try {
+      const requestedAt = Date.now();
       const { plan, fallbackForecast, ...sources } = await getLiveSnapshot();
       const prediction = plan ? { source: 'pucsl-plan', shares: plan } :
         fallbackForecast?.primary ? { source: 'weather-fallback', shares: fallbackForecast.primary,
           dispatchDates: fallbackForecast.dispatchDates, reservoirDate: fallbackForecast.reservoirDate } : null;
-      return send(response, 200, { ...sources, prediction, fallbackReason: fallbackForecast?.reason });
+      return send(response, 200, { ...sources, prediction, cached: Date.parse(sources.checkedAt) < requestedAt,
+        fallbackReason: fallbackForecast?.reason });
     } catch {
       return send(response, 503, { error: 'The live data check did not complete. Try refreshing.' });
     }

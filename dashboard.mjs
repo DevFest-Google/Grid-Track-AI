@@ -17,7 +17,7 @@ const element = (tag, text, className) => {
   return node;
 };
 const views = {
-  overview: ['Grid workspace', 'Plan tomorrow’s pumping', 'Choose a lower-fossil operating window for a Sri Lankan facility while keeping the same pumping energy.'],
+  overview: ['Grid workspace', 'Sri Lanka grid outlook', 'See the latest reported generation and tomorrow’s pumping opportunity.'],
   optimiser: ['Pump planner', 'Plan a pumping run', 'Enter the operating limits, then compare tomorrow’s windows with your usual schedule.'],
   models: ['Methods & evidence', 'How GridWise makes a decision', 'Review the inputs, calculations, and observed outcomes behind each recommendation.'],
 };
@@ -153,6 +153,13 @@ function populateEvidence() {
         ' held-out runs. Observed fossil-weighted use improved on ' + policy.improved + ' and worsened on ' +
         policy.worsened + '. Average change across all runs was ' + signed(policy.meanChange) + ' kWh per 100 kWh job.';
       $('#fallback-note').hidden = false;
+      const counts = [['Held-out days', policy.days], ['Runs shifted', policy.shifted], ['Worsened shifts', policy.worsened]];
+      $('#policy-counts').replaceChildren(...counts.map(([label, value]) => {
+        const item = element('div');
+        item.append(element('dt', label), element('dd', String(value)));
+        return item;
+      }));
+      $('#policy-evidence').hidden = false;
     }
   }
 }
@@ -410,13 +417,16 @@ const feedButton = $('#refresh-feeds');
 let feedRequest;
 let lastFeedCheck = 0;
 let lastLive;
-function showSeries(target, labels, lines, unit, zeroBased = true) {
+function showSeries(target, labels, lines, unit, zeroBased = true, stacked = false) {
   const container = $(target);
   const values = lines.flatMap(line => line.values.filter(Number.isFinite));
   container.replaceChildren();
   if (!values.length) return;
   const width = 480, height = 190, left = 48, right = width - 34, top = 17, bottom = 158;
-  const upper = Math.max(...values);
+  const canStack = stacked && values.every(value => value >= 0);
+  const totals = Array(labels.length).fill(0);
+  const upper = canStack ? Math.max(...labels.map((_, i) => lines.reduce((sum, line) => sum + (line.values[i] ?? 0), 0))) :
+    Math.max(...values);
   const lowest = Math.min(...values);
   const lower = zeroBased ? Math.min(0, lowest) : lowest - Math.max(10, (upper - lowest) * .15);
   const span = Math.max(upper - lower, 1);
@@ -433,6 +443,25 @@ function showSeries(target, labels, lines, unit, zeroBased = true) {
     svg.append(svgElement('text', { x: x(i), y: height - 8, 'text-anchor': 'middle' }, labels[i]));
   }
   for (const line of lines) {
+    if (canStack) {
+      const baseline = totals.slice();
+      let segment = [];
+      function fillSegment() {
+        if (!segment.length) return;
+        const points = segment.map(i => x(i) + ',' + y(totals[i]))
+          .concat([...segment].reverse().map(i => x(i) + ',' + y(baseline[i]))).join(' ');
+        svg.append(svgElement('polygon', { points, fill: line.color, 'fill-opacity': .40,
+          stroke: line.color, 'stroke-width': 1, 'stroke-opacity': .75 }));
+        segment = [];
+      }
+      line.values.forEach((value, i) => {
+        if (!Number.isFinite(value)) return fillSegment();
+        totals[i] += value;
+        segment.push(i);
+      });
+      fillSegment();
+      continue;
+    }
     let path = '';
     let continuous = false;
     line.values.forEach((value, i) => {
@@ -446,39 +475,40 @@ function showSeries(target, labels, lines, unit, zeroBased = true) {
   container.append(svg);
 }
 
-function renderSourceEvidence(data) {
+function renderSourceCharts(data, prefix) {
+  const select = name => $('#' + prefix + name);
   const sources = ['Coal', 'Oil', 'Hydro', 'Wind', 'Solar', 'Other'];
   const colors = ['#f18b91','#eba678','#81d7b4','#8babee','#edca79','#aaaaaf'];
   const saved = config.sourceEvidence;
   const liveGeneration = data.generation?.hourly.some(Boolean);
   const generation = liveGeneration ? data.generation : saved?.generation;
   const hasGeneration = Boolean(generation?.hourly.some(Boolean));
-  $('#generation-context').textContent = hasGeneration ?
+  select('generation-context').textContent = hasGeneration ?
     dateLabel(generation.date) + ' · hourly means in MW from published 15-minute readings · battery excluded' +
       (liveGeneration ? '.' : ' · saved PUCSL snapshot.') :
     'PUCSL returned no complete hourly records in this check.';
-  $('#generation-detail').hidden = !hasGeneration;
+  select('generation-detail').hidden = !hasGeneration;
   if (hasGeneration) {
     const hours = generation.hourly.map((_, i) => time(i));
-    showSeries('#generation-plot', hours, sources.map((name, i) => ({
+    showSeries('#' + prefix + 'generation-plot', hours, sources.map((name, i) => ({
       color: colors[i], values: generation.hourly.map(row => row?.[name] ?? null),
-    })), 'Generation in MW');
-    $('#generation-key').replaceChildren(...sources.map((name, i) => {
+    })), 'Generation in MW', true, Boolean(prefix));
+    select('generation-key').replaceChildren(...sources.map((name, i) => {
       const item = element('span'), key = element('i');
       key.style.borderColor = colors[i];
       item.append(key, document.createTextNode(name));
       return item;
     }));
-    $('#generation-table').replaceChildren(table(['SLST', ...sources.map(name => name + ' MW')],
+    select('generation-table').replaceChildren(table(['SLST', ...sources.map(name => name + ' MW')],
       generation.hourly.map((row, i) => [hours[i], ...sources.map(name => row ? row[name].toFixed(1) : '—')])));
   } else {
-    $('#generation-plot').replaceChildren();
-    $('#generation-key').replaceChildren();
+    select('generation-plot').replaceChildren();
+    select('generation-key').replaceChildren();
   }
   const useSavedStorage = (data.reservoirs?.length ?? 0) < 2 && Boolean(saved?.reservoirs?.length);
   const history = (useSavedStorage ? saved.reservoirs : data.reservoirs) ?? [];
-  $('#reservoir-detail').hidden = !history.length;
-  $('#reservoir-context').textContent = history.length ? 'Published daily storage in GWh across the six major reservoirs' +
+  select('reservoir-detail').hidden = !history.length;
+  select('reservoir-context').textContent = history.length ? 'Published daily storage in GWh across the six major reservoirs' +
     (useSavedStorage ? ' · saved PUCSL snapshot.' : '.') :
     'PUCSL returned no complete storage readings in this check.';
   if (history.length) {
@@ -487,16 +517,21 @@ function renderSourceEvidence(data) {
     const dayMs = 86400000;
     const dates = Array.from({ length: (end - start) / dayMs + 1 }, (_, i) =>
       new Date(start + i * dayMs).toISOString().slice(0, 10));
-    showSeries('#reservoir-plot', dates.map(date => new Intl.DateTimeFormat('en-GB', {
+    showSeries('#' + prefix + 'reservoir-plot', dates.map(date => new Intl.DateTimeFormat('en-GB', {
       day: 'numeric', month: 'short', timeZone: 'UTC',
     }).format(new Date(date))), [{ color: '#81d7b4', values: dates.map(date => byDate.get(date) ?? null) }], 'Stored energy in GWh', false);
-    $('#reservoir-table').replaceChildren(table(['Date', 'Storage (GWh)', 'Coverage'],
+    select('reservoir-table').replaceChildren(table(['Date', 'Storage (GWh)', 'Coverage'],
       history.map(row => [dateLabel(row.date), row.storageGwh.toFixed(1), row.coverage])));
   } else {
-    $('#reservoir-plot').replaceChildren();
+    select('reservoir-plot').replaceChildren();
   }
 }
-function feedRow(name, url, detail, status) {
+function renderSourceEvidence(data) {
+  renderSourceCharts(data, '');
+  renderSourceCharts(data, 'overview-');
+}
+
+function feedRow(name, url, detail, status, duration) {
   const row = element('li', undefined, 'feed-row');
   const description = element('div');
   const provider = element('a', name);
@@ -504,6 +539,7 @@ function feedRow(name, url, detail, status) {
   provider.target = '_blank';
   provider.rel = 'noopener';
   description.append(provider, element('small', detail));
+  if (Number.isFinite(duration)) description.append(element('small', (duration / 1000).toFixed(1) + ' s retrieval'));
   row.append(description, element('span', status, 'feed-state ' + status.toLowerCase()));
   return row;
 }
@@ -513,21 +549,32 @@ function renderFeeds(data) {
   const checked = new Date(data.checkedAt);
   const actualDelay = checked - new Date(data.actualLatestAt);
   const reservoirDelay = Date.parse(data.date) - Date.parse(data.reservoir?.date);
-  $('#feeds-checked').textContent = 'Checked ' + liveClock.format(checked) + ' SLST · checks every 2 min';
+  $('#feeds-checked').textContent = 'Last upstream check ' + liveClock.format(checked) + ' SLST';
+  $('#feeds-retrieval').textContent = (data.cached ? 'Showing a recent cached check. ' : 'Latest retrieval shown above. ') +
+    'GridWise checks the feeds every two minutes while this workspace is open. Providers publish on their own schedules.';
+  const timestamp = data.actualLatestAt ? liveClock.format(new Date(data.actualLatestAt)) + ' SLST' : 'No recent dispatch observation';
+  const mix = data.actualMix;
+  $('#stat-generation').textContent = mix ? Math.round(mix.totalMw).toLocaleString('en-GB') + ' MW' : '—';
+  $('#stat-fossil').textContent = mix ? (mix.fossilShare * 100).toFixed(1) + '%' : '—';
+  $('#stat-generation-detail').textContent = timestamp;
+  $('#stat-fossil-detail').textContent = mix ? 'Of reported generation at the same time' : timestamp;
+  $('#stat-storage').textContent = data.reservoir ? data.reservoir.storageGwh.toLocaleString('en-GB', {maximumFractionDigits: 1}) + ' GWh' : '—';
+  $('#stat-storage-detail').textContent = data.reservoir ? dateLabel(data.reservoir.date) + ' · Published storage' : 'No complete reading';
+  $('#stat-window-detail').textContent = 'Waiting for schedule comparison';
   $('#live-feeds').replaceChildren(
     feedRow('ECMWF weather', weatherUrl, data.weather ?
       data.weather.map(site => site.region + ' ' + site.meanWindMs.toFixed(1) + ' m/s').join(' · ') + ' mean 100 m wind' : 'No complete forecast returned',
-    data.weather ? 'Available' : 'Unavailable'),
+    data.weather ? 'Available' : 'Unavailable', data.timings?.weather),
     feedRow('PUCSL actual dispatch', pucslUrl, data.actualLatestAt ?
       liveClock.format(new Date(data.actualLatestAt)) + ' SLST' + (data.actualMix ?
         ' · ' + (data.actualMix.fossilShare * 100).toFixed(1) + '% fossil share of ' + Math.round(data.actualMix.totalMw) + ' MW' : '') :
       'No recent observation returned',
-    data.actualLatestAt ? actualDelay <= 6 * 3600000 ? 'Available' : 'Delayed' : 'Unavailable'),
+    data.actualLatestAt ? actualDelay <= 6 * 3600000 ? 'Available' : 'Delayed' : 'Unavailable', data.timings?.actual),
     feedRow('PUCSL reservoir storage', pucslUrl, data.reservoir ?
       data.reservoir.storageGwh.toFixed(1) + ' GWh · ' + dateLabel(data.reservoir.date) : 'No complete reading returned',
-    data.reservoir ? reservoirDelay <= 3 * 86400000 ? 'Available' : 'Delayed' : 'Unavailable'),
+    data.reservoir ? reservoirDelay <= 3 * 86400000 ? 'Available' : 'Delayed' : 'Unavailable', data.timings?.storage),
     feedRow('PUCSL day-ahead plan', pucslUrl, data.planStatus,
-      data.prediction?.source === 'pucsl-plan' ? 'Available' : 'Pending'),
+      data.prediction?.source === 'pucsl-plan' ? 'Available' : 'Pending', data.timings?.plan),
   );
   $('#live-title').textContent = 'Tomorrow’s grid forecast · ' + dateLabel(data.date);
   const prediction = data.prediction;
@@ -568,16 +615,30 @@ function refreshFeeds(force = false) {
     lastLive = data;
     renderFeeds(data);
     renderSourceEvidence(data);
-    if (version !== formVersion || tasks.length || !form.checkValidity()) return;
+    if (version !== formVersion || tasks.length || !form.checkValidity()) {
+      $('#stat-window-detail').textContent = 'Compare the tasks in Pump planner';
+      return;
+    }
     const job = readJob();
     const result = await requestJson('/tomorrow', job).catch(() => null);
     if (!result) return;
     const { date, decision } = result;
-    if (date !== data.date || version !== formVersion || decision.start === null) return;
+    if (date !== data.date || version !== formVersion) return;
+    if (decision.start === null) {
+      $('#stat-window').textContent = 'Review';
+      $('#stat-window-detail').textContent = 'Operator review required';
+      return;
+    }
     const hours = time(decision.start) + '–' + time(decision.start + job.duration) + ' SLST';
-    const note = decision.status === 'planned' ? signed(decision.change) + ' kWh estimated fossil-weighted use' :
+    const note = decision.status === 'planned' ? signed(decision.change) + ' kWh versus the usual window' :
       'Usual window retained';
-    preview.replaceChildren(element('strong', hours), document.createTextNode(' · ' + (job.powerKw * job.duration).toFixed(0) + ' kWh run · ' + note));
+    $('#stat-window').textContent = hours.replace(' SLST', '');
+    $('#stat-window-detail').textContent = decision.status === 'planned' ? 'Suggested start and finish · SLST' : 'Usual schedule · SLST';
+    const energy = (job.powerKw * job.duration).toFixed(0) + ' kWh run';
+    preview.replaceChildren(element('strong', hours), element('span', energy + ' · ' + note),
+      element('small', decision.status === 'planned' ? 'Estimated fossil-weighted electricity compared with the usual run.' :
+        (decision.reason ?? 'The usual window remains the recommended option.')));
+    preview.dataset.state = decision.status;
     preview.hidden = false;
   }).catch(error => {
     $('#feeds-checked').textContent = error.message;
@@ -601,6 +662,8 @@ $('#run-co2').addEventListener('click', () => {
 });
 function resetLiveResult() {
   $('#live-preview').hidden = true;
+  $('#stat-window').textContent = '—';
+  $('#stat-window-detail').textContent = 'Requirements changed · recheck the plan';
   liveResult.replaceChildren(element('p', 'Select Plan tomorrow to compare the current requirements.'));
 }
 function renderTasks() {

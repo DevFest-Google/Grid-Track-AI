@@ -29,20 +29,50 @@
         <div><h1 id="page-title" tabindex="-1">Plan tomorrow’s pumping</h1><p id="page-description">Choose a lower-fossil operating window for a Sri Lankan facility while keeping the same pumping energy.</p></div>
       </div>
       <section id="overview" class="view" aria-labelledby="page-title">
-        <div class="overview-grid live-grid">
-          <article class="panel dispatch-brief">
-            <div class="panel-head"><div><p class="eyebrow">Day-ahead decision</p><h2 id="live-title">Tomorrow’s grid forecast</h2></div><span class="badge" id="forecast-kind">Checking</span></div>
+        <div class="overview-stats" aria-label="Latest available grid and planning metrics">
+          <article class="panel stat-tile edge-green"><p>Reported generation</p><strong id="stat-generation">—</strong><small id="stat-generation-detail">Awaiting observed dispatch</small></article>
+          <article class="panel stat-tile edge-red"><p>Coal and oil share</p><strong id="stat-fossil">—</strong><small id="stat-fossil-detail">Awaiting observed dispatch</small></article>
+          <article class="panel stat-tile edge-yellow"><p>Major reservoir storage</p><strong id="stat-storage">—</strong><small id="stat-storage-detail">Awaiting storage reading</small></article>
+          <article class="panel stat-tile edge-purple"><p>Recommended pump window</p><strong id="stat-window">—</strong><small id="stat-window-detail">Awaiting tomorrow’s plan</small></article>
+        </div>
+        <div class="overview-grid live-grid dashboard-primary">
+          <article class="panel live-generation edge-green">
+            <div class="panel-head"><h2>Hourly electricity generation</h2><span class="badge">Observed dispatch</span></div>
+            <p id="overview-generation-context">Checking published PUCSL readings…</p>
+            <div id="overview-generation-plot" class="plot"></div>
+            <div class="legend" id="overview-generation-key"></div>
+            <details class="values" id="overview-generation-detail" hidden><summary>Inspect hourly generation by source</summary><div class="table-wrap" id="overview-generation-table"></div></details>
+          </article>
+          <article class="panel dispatch-brief plan-card">
+            <div class="panel-head"><h2>Pumping opportunity</h2><span class="badge" id="forecast-kind">Checking</span></div>
+            <p id="live-title" class="forecast-date">Tomorrow’s grid forecast</p>
             <p id="forecast-summary" role="status">Checking the published dispatch plan and available model inputs.</p>
-            <div id="live-chart" class="live-chart" hidden></div>
+            <div class="forecast-chart">
+              <p>Forecast coal and oil share · 0–100%</p>
+              <div id="live-chart" class="live-chart" hidden></div>
+            </div>
             <div class="axis-labels live-axis" id="live-axis" hidden><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
             <p id="live-preview" class="live-preview" hidden></p>
-            <div class="button-group"><a class="button" href="#optimiser" id="plan-live">Plan a pumping run <span aria-hidden="true">↗</span></a><a class="subtle-link" href="#models">How the forecast works</a></div>
+            <div class="button-group"><a class="button" href="#optimiser" id="plan-live">Open pump planner <span aria-hidden="true">↗</span></a><a class="subtle-link" href="#models">How the forecast works</a></div>
+          </article>
+        </div>
+        <div class="overview-grid dashboard-secondary">
+          <article class="panel edge-yellow">
+            <div class="panel-head"><h2>Major reservoir storage</h2><span class="badge">Daily readings</span></div>
+            <p id="overview-reservoir-context">Checking published PUCSL readings…</p>
+            <div id="overview-reservoir-plot" class="plot source-plot"></div>
+            <details class="values" id="overview-reservoir-detail" hidden><summary>Inspect dated storage readings</summary><div class="table-wrap" id="overview-reservoir-table"></div></details>
           </article>
           <article class="panel feeds">
             <div class="panel-head"><div><h2>Live API feeds</h2><p id="feeds-checked" role="status">Checking sources…</p></div><button type="button" class="secondary compact" id="refresh-feeds">Refresh</button></div>
             <ul class="feed-list" id="live-feeds" aria-label="Provider status"></ul>
+            <p id="feeds-retrieval" class="feed-retrieval"></p>
           </article>
         </div>
+        <article class="panel policy-evidence edge-purple" id="policy-evidence" hidden>
+          <div><h2>How the fallback performed</h2><p>Held-out pumping decisions checked against observed dispatch.</p><a href="#models">Inspect methods and results ↗</a></div>
+          <dl id="policy-counts"></dl>
+        </article>
       </section>
       <section id="optimiser" class="view" aria-labelledby="page-title" hidden>
         <div class="optimiser-grid">

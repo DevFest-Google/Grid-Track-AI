@@ -235,13 +235,24 @@ export async function getLiveSnapshot() {
   if (pending?.date === date) return pending.request;
   const start = Date.parse(date + 'T00:00:00+05:30');
   const request = (async () => {
+    const timings = {};
+    async function track(name, load) {
+      const started = performance.now();
+      try {
+        return await load();
+      } finally {
+        timings[name] = Math.round(performance.now() - started);
+      }
+    }
     const metadata = json(pucsl + 'metadata/power-plants').then(result => result.data);
     const [forecast, actual, storage, plan, plants] = await Promise.allSettled([
-      weatherFor(date),
-      recentDispatch(start),
-      dispatch('reservoir/storage-rainfall', start - 14 * day, start, 'day'),
-      Promise.all([dispatch('day-ahead-dispatch', start + quarter, start + day),
-        metadata]).then(([rows, plants]) => dispatchProfile(rows, plants, start)),
+      track('weather', () => weatherFor(date)),
+      track('actual', () => recentDispatch(start)),
+      track('storage', () => dispatch('reservoir/storage-rainfall', start - 14 * day, start, 'day')),
+      track('plan', async () => {
+        const [rows, plants] = await Promise.all([dispatch('day-ahead-dispatch', start + quarter, start + day), metadata]);
+        return dispatchProfile(rows, plants, start);
+      }),
       metadata,
     ]);
     const actualTimes = actual.status === 'fulfilled' ? actual.value
@@ -250,7 +261,7 @@ export async function getLiveSnapshot() {
     const recent = actualTimes.length ? iso(Math.max(...actualTimes)) : null;
     const { mix, generation } = generationEvidence(actual.value ?? [], plants.value, recent);
     const reservoirs = reservoirHistory(storage.value ?? [], localDate(now));
-    const snapshot = { date, checkedAt: iso(Date.now()),
+    const snapshot = { date, checkedAt: iso(Date.now()), timings,
       weather: forecast.status === 'fulfilled' ? forecast.value.summary : null,
       actualLatestAt: recent,
       actualMix: mix, generation,
