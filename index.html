@@ -14,7 +14,7 @@
   <nav aria-label="Workspace">
     <p class="eyebrow">Workspace</p>
     <a href="#overview"><span aria-hidden="true">▦</span>Grid workspace</a>
-    <a href="#optimiser"><span aria-hidden="true">⇄</span>Pump planner</a>
+    <a href="#optimiser"><span aria-hidden="true">⇄</span>Equipment planner</a>
     <a href="#models"><span aria-hidden="true">≋</span>Methods & evidence</a>
     <a href="/operations"><span aria-hidden="true">▤</span>Operations</a>
   </nav>
@@ -26,14 +26,14 @@
     <div id="load-state" class="panel loading" role="status"><p id="load-message">Loading grid profiles…</p><button id="retry" class="secondary" hidden>Retry</button></div>
     <div id="app" hidden>
       <div class="pagehead">
-        <div><h1 id="page-title" tabindex="-1">Plan tomorrow’s pumping</h1><p id="page-description">Choose a lower-fossil operating window for a Sri Lankan facility while keeping the same pumping energy.</p></div>
+        <div><h1 id="page-title" tabindex="-1">Sri Lanka grid outlook</h1><p id="page-description">See the latest reported generation and tomorrow’s operating opportunity.</p></div>
       </div>
       <section id="overview" class="view" aria-labelledby="page-title">
         <div class="overview-stats" aria-label="Latest available grid and planning metrics">
           <article class="panel stat-tile edge-green"><p>Reported generation</p><strong id="stat-generation">—</strong><small id="stat-generation-detail">Awaiting observed dispatch</small></article>
           <article class="panel stat-tile edge-red"><p>Coal and oil share</p><strong id="stat-fossil">—</strong><small id="stat-fossil-detail">Awaiting observed dispatch</small></article>
           <article class="panel stat-tile edge-yellow"><p>Major reservoir storage</p><strong id="stat-storage">—</strong><small id="stat-storage-detail">Awaiting storage reading</small></article>
-          <article class="panel stat-tile edge-purple"><p>Recommended pump window</p><strong id="stat-window">—</strong><small id="stat-window-detail">Awaiting tomorrow’s plan</small></article>
+          <article class="panel stat-tile edge-purple"><p>Recommended operating window</p><strong id="stat-window">—</strong><small id="stat-window-detail">Awaiting tomorrow’s plan</small></article>
         </div>
         <div class="overview-grid live-grid dashboard-primary">
           <article class="panel live-generation edge-green">
@@ -44,7 +44,7 @@
             <details class="values" id="overview-generation-detail" hidden><summary>Inspect hourly generation by source</summary><div class="table-wrap" id="overview-generation-table"></div></details>
           </article>
           <article class="panel dispatch-brief plan-card">
-            <div class="panel-head"><h2>Pumping opportunity</h2><span class="badge" id="forecast-kind">Checking</span></div>
+            <div class="panel-head"><h2>Operating opportunity</h2><span class="badge" id="forecast-kind">Checking</span></div>
             <p id="live-title" class="forecast-date">Tomorrow’s grid forecast</p>
             <p id="forecast-summary" role="status">Checking the published dispatch plan and available model inputs.</p>
             <div class="forecast-chart">
@@ -53,7 +53,7 @@
             </div>
             <div class="axis-labels live-axis" id="live-axis" hidden><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
             <p id="live-preview" class="live-preview" hidden></p>
-            <div class="button-group"><a class="button" href="#optimiser" id="plan-live">Open pump planner <span aria-hidden="true">↗</span></a><a class="subtle-link" href="#models">How the forecast works</a></div>
+            <div class="button-group"><a class="button" href="#optimiser" id="plan-live">Open equipment planner <span aria-hidden="true">↗</span></a><a class="subtle-link" href="#models">How the forecast works</a></div>
           </article>
         </div>
         <div class="overview-grid dashboard-secondary">
@@ -77,17 +77,17 @@
       <section id="optimiser" class="view" aria-labelledby="page-title" hidden>
         <div class="optimiser-grid">
           <article class="panel task-editor">
-            <h2>Pumping requirements</h2>
-            <p>Set the equipment load and the hours available in one day.</p>
+            <h2>Equipment requirements</h2>
+            <p>Plan one continuous job such as air compression, cold-storage pre-cooling, fleet charging, or pumping. Enter only hours approved for that equipment.</p>
             <details class="assistant">
               <summary>Describe the job with Gemini</summary>
               <p id="gemini-status" role="status"></p>
-              <label>Operating request<textarea id="request" maxlength="1200" rows="4">Run a 25 kW pump for four consecutive hours. It usually starts at 17:00. The tank reserve allows a start from 07:00 and the job must finish by 21:00.</textarea></label>
+              <label>Operating request<textarea id="request" maxlength="1200" rows="4">Run a 25 kW air compressor for four consecutive hours. It usually starts at 17:00. The approved operating window is 07:00 to 21:00.</textarea></label>
               <button id="interpret" type="button" class="secondary" disabled>Extract constraints</button>
             </details>
             <form id="job">
               <div class="fields">
-                <label class="span-fields">Task name<input name="name" value="Water pump" maxlength="60" required></label>
+                <label class="span-fields">Task name<input name="name" value="Air compressor" maxlength="60" required></label>
                 <label>Power (kW)<input name="powerKw" type="number" min="0.001" max="1000000" step="any" value="25" required></label>
                 <label>Runtime (hours)<input name="duration" type="number" min="1" max="24" value="4" required></label>
                 <label>Earliest start (SLST)<select name="earliest" data-first="0" data-last="23" data-default="7"></select></label>
@@ -103,11 +103,24 @@
             <div id="task-list"></div>
           </article>
           <article class="panel live-planner" id="live-planner">
-            <h2>Tomorrow’s pumping plan</h2>
+            <h2>Tomorrow’s equipment plan</h2>
             <div id="live-result" aria-live="polite"><p>Set the operating hours, then select Plan tomorrow to compare feasible windows.</p></div>
-            <p>Confirm tank reserves and equipment availability before acting on this plan.</p>
+            <p>Confirm equipment availability, process limits, and operator approval before moving a critical load.</p>
             <p><a href="https://gendata.pucsl.gov.lk/home">PUCSL dispatch and storage</a> ·
               <a href="https://open-meteo.com/en/docs/ecmwf-api">ECMWF forecast via Open-Meteo</a></p>
+          </article>
+          <article class="panel live-planner edge-yellow">
+            <h2>Estimate CO₂ for a time shift</h2>
+            <p>Compare the usual and alternative windows for the task currently in the editor. Use an average intensity for each full window. The example factors below are illustrative.</p>
+            <form id="carbon-form">
+              <div class="fields">
+                <label>Usual window (g CO₂/kWh)<input id="carbon-usual" type="number" min="0" max="10000" step="any" value="650" required></label>
+                <label>Alternative window (g CO₂/kWh)<input id="carbon-alternate" type="number" min="0" max="10000" step="any" value="350" required></label>
+              </div>
+              <button type="submit" class="secondary">Compare window emissions</button>
+            </form>
+            <div id="carbon-result" class="operator" aria-live="polite"></div>
+            <p>Changing the clock does not change the task’s energy use in this estimate. A claim about avoided grid emissions requires a suitable marginal intensity for both windows.</p>
           </article>
         </div>
       </section>
@@ -133,12 +146,12 @@
             <p><a href="https://open-meteo.com/en/docs/single-runs-api">Archived ECMWF forecasts ↗</a></p>
           </article>
           <article class="panel"><h2>Choose a feasible window</h2>
-            <p>Gemini extracts the job constraints for operator review. GridWise scores every continuous run between the earliest start and latest finish, keeping pump power and runtime fixed.</p>
+            <p>Gemini extracts the job constraints for operator review. GridWise scores every continuous run between the earliest start and latest finish, keeping equipment power and runtime fixed.</p>
             <p class="formula">Σ hourly kWh × predicted fossil share</p>
-            <p>Without a published plan, both models must predict more than 4 kWh of benefit per 100 kWh pumped. Otherwise, keep the usual window when feasible.</p>
+            <p>Without a published plan, both models must predict more than 4 kWh of benefit per 100 kWh used. Otherwise, keep the usual window when feasible.</p>
           </article>
           <article class="panel"><h2>Review CO₂ and approval</h2>
-            <p>In simulation, apply hourly intensity to the same pumping energy in both schedules.</p>
+            <p>In simulation, apply hourly intensity to the same equipment energy in both schedules.</p>
             <p class="formula">Σ hourly kWh × g CO₂/kWh ÷ 1,000</p>
             <p>Private Operations uses tomorrow’s recommendation to plan eligible jobs, then records operator approval and completed kWh.</p>
             <p id="inventory-example"></p>

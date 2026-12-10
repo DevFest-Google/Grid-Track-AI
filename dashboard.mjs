@@ -17,8 +17,8 @@ const element = (tag, text, className) => {
   return node;
 };
 const views = {
-  overview: ['Grid workspace', 'Sri Lanka grid outlook', 'See the latest reported generation and tomorrow’s pumping opportunity.'],
-  optimiser: ['Pump planner', 'Plan a pumping run', 'Enter the operating limits, then compare tomorrow’s windows with your usual schedule.'],
+  overview: ['Grid workspace', 'Sri Lanka grid outlook', 'See the latest reported generation and tomorrow’s operating opportunity.'],
+  optimiser: ['Equipment planner', 'Plan a flexible equipment run', 'Enter approved operating limits, then compare tomorrow’s windows with your usual schedule.'],
   models: ['Methods & evidence', 'How GridWise makes a decision', 'Review the inputs, calculations, and observed outcomes behind each recommendation.'],
 };
 let config;
@@ -308,7 +308,7 @@ function clearSchedule() {
   scheduledWindow = undefined;
   drawChart();
   result.textContent = 'Compare schedules to evaluate the current requirements.';
-  opportunity.textContent = 'Compare your pumping requirements to find a feasible window.';
+  opportunity.textContent = 'Compare your equipment requirements to find a feasible window.';
 }
 form.addEventListener('input', () => {
   formVersion++;
@@ -341,7 +341,7 @@ function renderSchedule(input, option) {
   drawChart();
   opportunity.replaceChildren(
     element('strong', unchanged ? 'Keep ' + window : window + ' SLST', 'window'),
-    element('p', 'For the ' + option.energyKwh.toFixed(1) + ' kWh pumping run.'),
+    element('p', 'For the ' + option.energyKwh.toFixed(1) + ' kWh equipment run.'),
     element('p', estimated + (replay ? ' forecast fossil-weighted use.' : ' simulated CO₂ change.')),
   );
   if (replay) opportunity.append(element('p', observed + ' using observed fossil share.', option.observedChange > 0 ? 'warning' : ''));
@@ -616,7 +616,7 @@ function refreshFeeds(force = false) {
     renderFeeds(data);
     renderSourceEvidence(data);
     if (version !== formVersion || tasks.length || !form.checkValidity()) {
-      $('#stat-window-detail').textContent = 'Compare the tasks in Pump planner';
+      $('#stat-window-detail').textContent = 'Compare the tasks in Equipment planner';
       return;
     }
     const job = readJob();
@@ -660,6 +660,33 @@ $('#run-co2').addEventListener('click', () => {
   mode.dispatchEvent(new Event('change'));
   $('#replay').scrollIntoView({ block: 'start' });
 });
+const carbonForm = $('#carbon-form');
+const carbonResult = $('#carbon-result');
+function showCarbonComparison() {
+  const job = readJob();
+  const energy = job.powerKw * job.duration;
+  const usual = energy * $('#carbon-usual').valueAsNumber / 1000;
+  const alternative = energy * $('#carbon-alternate').valueAsNumber / 1000;
+  const saving = usual - alternative;
+  const outcome = Math.abs(saving) < 0.000001 ? 'Same estimated CO₂ in both windows' :
+    Math.abs(saving).toFixed(2) + ' kg CO₂ ' + (saving > 0 ? 'lower' : 'higher') + ' in the alternative window';
+  carbonResult.replaceChildren(element('strong', outcome),
+    element('p', job.name + ' · ' + job.powerKw + ' kW × ' + job.duration + ' h = ' + energy.toFixed(2) + ' kWh per run.'),
+    table(['Window', 'Estimated CO₂'], [['Usual', usual.toFixed(2) + ' kg'], ['Alternative', alternative.toFixed(2) + ' kg']]));
+}
+carbonForm.addEventListener('submit', event => {
+  event.preventDefault();
+  if (!form.checkValidity() || !readJob().name) {
+    carbonResult.textContent = 'Complete the equipment requirements before comparing emissions.';
+    return;
+  }
+  showCarbonComparison();
+});
+function clearCarbonComparison() {
+  carbonResult.textContent = 'Select Compare window emissions to use these inputs.';
+}
+carbonForm.addEventListener('input', clearCarbonComparison);
+form.addEventListener('input', clearCarbonComparison);
 function resetLiveResult() {
   $('#live-preview').hidden = true;
   $('#stat-window').textContent = '—';
@@ -682,6 +709,7 @@ function renderTasks() {
     edit.addEventListener('click', () => {
       editTask = i;
       Object.entries(job).forEach(([key, value]) => { form.elements.namedItem(key).value = value; });
+      clearCarbonComparison();
       renderTasks();
       form.elements.namedItem('name').focus();
     });
@@ -778,7 +806,7 @@ interpret.addEventListener('click', async () => {
   const text = $('#request').value.trim();
   const version = formVersion;
   if (!text) {
-    $('#gemini-status').textContent = 'Enter a description of the pumping job.';
+    $('#gemini-status').textContent = 'Enter a description of the equipment job.';
     return;
   }
   pending = true;
@@ -796,6 +824,7 @@ interpret.addEventListener('click', async () => {
     }
     clearSchedule();
     resetLiveResult();
+    clearCarbonComparison();
     $('#gemini-status').textContent = 'Review the five extracted values, then plan this task or add it to the list.';
   } catch (error) {
     $('#gemini-status').textContent = error.message;
@@ -819,12 +848,13 @@ async function initialise() {
     populateEvidence();
     interpret.disabled = !config.geminiConfigured;
     $('#gemini-status').textContent = config.geminiConfigured
-      ? config.publicDemo ? 'Edit the example or enter your own pumping request. Use sample details in this public demo.' :
+      ? config.publicDemo ? 'Edit the example or enter your own equipment request. Use sample details in this public demo.' :
         'Gemini converts your description into editable operating requirements.'
       : 'Gemini is unavailable. Enter requirements manually below.';
     $('#app').hidden = false;
     route();
     showProfile();
+    showCarbonComparison();
     $('#load-state').hidden = true;
   } catch {
     $('#app').hidden = true;
