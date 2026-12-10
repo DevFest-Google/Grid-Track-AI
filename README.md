@@ -10,6 +10,30 @@ Run `node server.mjs` with Node.js 22 and open [the local app](http://127.0.0.1:
 2. Switch to PUCSL historical replay. The same job moves to 07:00–11:00. The forecast implies a reduction of 2.29 kWh of fossil-weighted electricity. Observed dispatch shares for that date imply an increase of 8.98 kWh for the same shift. Use this example to show why an operator needs forecast error information and a way to review the recommendation.
 3. To demonstrate Gemini, paste your key after `GEMINI_API_KEY=` in the local `.env` file and restart the server. The optional `GEMINI_MODEL` setting defaults to `gemini-3.5-flash-lite`. Open **Describe the job with Gemini**, use the sample request, review the extracted constraints, and compare. Use synthetic prompts when demonstrating. [Gemini API key documentation](https://aistudio.google.com/docs/api-key) · [Structured output documentation](https://aistudio.google.com/docs/structured-output)
 
+## Google Cloud deployment
+
+Cloud Run runs the same Node.js server. On Cloud Run the app can use Vertex AI for Gemini with its attached service account. The team service stores equipment, approvals and completion records in a private Cloud Storage object. It rejects writes based on an outdated object generation. The existing Gemini API key and disk-backed Operations workflow continue to support local development.
+
+Choose a billing-enabled project and sign in with `gcloud auth login` if needed. Use the project ID in each command. The deployer needs permissions to enable APIs, configure IAM and create the bucket, or a project administrator can handle setup before a Cloud Run deployer takes over. Grant the project's actual Cloud Build account `roles/run.builder` when required by the source build. [Cloud Run source deployment and permissions](https://docs.cloud.google.com/run/docs/deploying-source-code)
+
+```powershell
+$project = 'YOUR_PROJECT_ID'
+$region = 'asia-south1'
+$bucket = "$project-gridwise-operations"
+$runtime = "gridwise-runtime@$project.iam.gserviceaccount.com"
+
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com storage.googleapis.com aiplatform.googleapis.com --project $project
+gcloud iam service-accounts create gridwise-runtime --project $project
+gcloud storage buckets create "gs://$bucket" --project $project --location $region --uniform-bucket-level-access --public-access-prevention
+gcloud storage buckets add-iam-policy-binding "gs://$bucket" --member "serviceAccount:$runtime" --role roles/storage.objectUser
+gcloud projects add-iam-policy-binding $project --member "serviceAccount:$runtime" --role roles/aiplatform.user --condition=None
+gcloud run deploy gridwise --project $project --region $region --source . --service-account $runtime --no-allow-unauthenticated --min-instances 0 --max-instances 2 --set-env-vars "GRIDWISE_VERTEX_PROJECT=$project,GRIDWISE_OPERATIONS_BUCKET=$bucket"
+```
+
+Keep the Operations deployment private. For a reviewer URL without sign-in, deploy a separate `gridwise-demo` service with a dedicated service account that has Vertex AI access, with `GRIDWISE_PUBLIC_DEMO=1` and `GRIDWISE_VERTEX_PROJECT` set and no operations bucket binding. Public mode limits Gemini to the supplied synthetic pump request and omits access to Operations records. Use the Cloud Run URL for reviewers after testing the public demo and checking project billing limits. [Cloud Run public access](https://docs.cloud.google.com/run/docs/authenticating/public) · [Vertex AI model endpoint](https://docs.cloud.google.com/gemini/platform/models/guides/gemini-3-5-flash-lite) · [Cloud Storage write preconditions](https://docs.cloud.google.com/storage/docs/request-preconditions)
+
+After deploying, verify that Gemini extracts the demo constraints through Vertex AI, check the live forecast and historical replays, and use a synthetic private Operations record to verify that Cloud Storage retains it across revisions. The source upload excludes local credentials, local Operations records and raw research files. Existing local Operations data is migrated only if you intentionally import it into the private bucket.
+
 ## Data and architecture
 
 ```text

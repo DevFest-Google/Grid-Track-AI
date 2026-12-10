@@ -47,13 +47,36 @@ async function recentDispatch(start) {
   return rows;
 }
 
-export function dispatchProfile(rows, plants, start, actual = false) {
+function plantCodes(plants) {
   const codes = new Map();
   for (const plant of plants) {
     const code = plant.powerPlantComplex?.energyType?.slug;
     if (codes.has(plant.id) && codes.get(plant.id) !== code) throw new Error('Conflicting plant metadata');
     codes.set(plant.id, code);
   }
+  return codes;
+}
+
+function latestActualMix(rows, plants, stamp) {
+  const codes = plantCodes(plants);
+  const readings = new Map();
+  for (const row of rows) {
+    const mw = row.dispatchValueInMW;
+    if (Date.parse(row.reportTimestamp) !== stamp || !Number.isFinite(mw)) continue;
+    const code = codes.get(row.powerPlantId);
+    if (code === 'bess') continue;
+    if (!knownGeneration.has(code) || (readings.has(row.powerPlantId) && readings.get(row.powerPlantId).mw !== mw)) return null;
+    readings.set(row.powerPlantId, { code, mw });
+  }
+  const contributions = [...readings.values()];
+  if (!contributions.some(row => row.code === 'coal') || !contributions.some(row => row.code === 'major-hydro')) return null;
+  const totalMw = contributions.reduce((sum, row) => sum + row.mw, 0);
+  const fossilMw = contributions.reduce((sum, row) => sum + (fossil.has(row.code) ? row.mw : 0), 0);
+  return totalMw > 0 && fossilMw >= 0 && fossilMw <= totalMw ? { totalMw, fossilShare: fossilMw / totalMw } : null;
+}
+
+export function dispatchProfile(rows, plants, start, actual = false) {
+  const codes = plantCodes(plants);
   const slots = Array.from({ length: 96 }, () => ({ total: 0, fossil: 0, plants: new Map(), types: new Set() }));
   for (const row of rows) {
     const stamp = Date.parse(actual ? row.reportTimestamp : row.reportTimeStamp);
@@ -204,6 +227,7 @@ export async function getLiveSnapshot() {
     const snapshot = { date, checkedAt: iso(Date.now()),
       weather: forecast.status === 'fulfilled' ? forecast.value.summary : null,
       actualLatestAt: recent,
+      actualMix: recent && Array.isArray(plants.value) ? latestActualMix(actual.value, plants.value, Date.parse(recent)) : null,
       actualAvailable: actual.status === 'fulfilled',
       reservoir: storage.status === 'fulfilled' ? latestReservoir(storage.value, localDate(now)) : null,
       reservoirAvailable: storage.status === 'fulfilled',

@@ -3,6 +3,7 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { conservativeDecision } from './decision-policy.mjs';
+import { planPump } from './live-data.mjs';
 import { schedule } from './schedule.mjs';
 
 export const inventoryFactor = {
@@ -122,35 +123,54 @@ function evaluate(row, observed) {
     evaluatedAt: now() };
 }
 
-function recommend(rows, row, replay, ceiling) {
+function recommend(rows, row, replay, live, ceiling) {
   const job = row.activity;
+  const earliest = Math.max(job.earliest, job.availableStart);
+  const deadline = Math.min(job.deadline, job.availableEnd);
+  const plan = live?.plan?.slice(earliest, deadline).every(Number.isFinite) ? live.plan : null;
+  const paired = !plan && live?.fallbackForecast?.primary ? live.fallbackForecast : null;
+  const liveModel = plan ? 'PUCSL day-ahead dispatch' : paired ? 'Weather-aware and dispatch agreement' : null;
+  const liveShares = plan ?? paired?.primary;
   row.proposedStart = row.baseline;
   row.forecast = replay ? { id: replay.id, date: replay.date, model: replay.model,
-    thresholdPp: replay.thresholdPp, holdoutMaePp: replay.holdoutMaePp ?? null } : null;
-  row.predictedDifference = replay ? 0 : null;
-  row.reason = 'No paired forecast available. Retain the usual run.';
+    thresholdPp: replay.thresholdPp, holdoutMaePp: replay.holdoutMaePp ?? null } : liveModel ? {
+    id: 'live-' + createHash('sha256').update(JSON.stringify([live.date, liveShares, paired?.check])).digest('hex').slice(0, 16),
+    date: live.date, model: liveModel, checkedAt: live.checkedAt,
+  } : null;
+  row.predictedDifference = row.forecast ? 0 : null;
+  row.reason = 'No eligible forecast available. Review the usual run.';
   if (!job.flexible || !job.continuous) {
     row.reason = job.flexible ? 'Flexible intermittent runs require manual planning.' : 'This activity has a fixed schedule.';
     return;
   }
-  if (!replay) return;
+  if (!replay && !liveModel) return;
   const starts = [];
-  for (let start = Math.max(job.earliest, job.availableStart); start + job.duration <= Math.min(job.deadline, job.availableEnd); start++) {
+  for (let start = earliest; start + job.duration <= deadline; start++) {
     if (constraints(rows, row, start, ceiling)) continue;
-    const choice = conservativeDecision({ ...job, earliest: start, deadline: start + job.duration },
-      [replay.shares, replay.agreementShares], replay.thresholdPp ?? Infinity);
-    if (!choice.held) starts.push(choice);
+    const candidate = { ...job, earliest: start, deadline: start + job.duration };
+    if (replay) {
+      const choice = conservativeDecision(candidate, [replay.shares, replay.agreementShares], replay.thresholdPp ?? Infinity);
+      if (!choice.held) starts.push(choice);
+    } else {
+      const choice = planPump(candidate, { plan, fallbackForecast: paired });
+      if (choice.status === 'planned' && choice.change < -1e-8) {
+        starts.push({ start, minBenefit: choice.minimumPredictedBenefit ?? -choice.change });
+      }
+    }
   }
   starts.sort((a, b) => b.minBenefit - a.minBenefit || a.start - b.start);
   if (!starts.length) {
-    row.reason = 'No conflict-free alternative cleared the benefit floor in both forecasts.';
+    row.reason = plan ? 'No conflict-free window improved the published-plan estimate.' :
+      'No conflict-free alternative cleared the benefit floor in both forecasts.';
     return;
   }
   row.proposedStart = starts[0].start;
   row.status = 'recommended';
-  row.predictedDifference = exposure(replay.shares, row.proposedStart, row.proposedStart + job.duration, job.energyKwh) -
-    exposure(replay.shares, row.baseline, row.baseline + job.duration, job.energyKwh);
-  row.reason = 'Both replay forecasts cleared the benefit floor for this feasible window.';
+  const shares = replay?.shares ?? liveShares;
+  row.predictedDifference = exposure(shares, row.proposedStart, row.proposedStart + job.duration, job.energyKwh) -
+    exposure(shares, row.baseline, row.baseline + job.duration, job.energyKwh);
+  row.reason = plan ? 'This conflict-free window improves the estimate on the published PUCSL plan.' :
+    'Both forecasts cleared the benefit floor for this feasible window.';
 }
 
 function reporting(state, from, to, mode) {
@@ -204,26 +224,33 @@ export function reportCsv(report) {
   return rows.map(row => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
 }
 
-export async function openOperations({ file, replay, observedFor }) {
+export async function openOperations({ file, store, replay, liveFor, observedFor }) {
   const fallback = fileURLToPath(new URL('./data/operations-local.json', import.meta.url));
   const path = file || fallback;
-  let state;
-  try { state = JSON.parse(await readFile(path, 'utf8')); }
-  catch (error) {
-    if (error.code !== 'ENOENT') throw error;
-    state = { organisation: { name: 'Sri Lanka Campus Demonstration', capacityKw: null }, activities: [], instances: [], revision: 0 };
+  const empty = () => ({ organisation: { name: 'Sri Lanka Campus Demonstration', capacityKw: null },
+    activities: [], instances: [], revision: 0 });
+  let state = empty();
+  if (!store) {
+    try { state = JSON.parse(await readFile(path, 'utf8')); }
+    catch (error) { if (error.code !== 'ENOENT') throw error; }
   }
   let queue = Promise.resolve();
   const transact = (revision, apply) => {
     const pending = queue.then(async () => {
-      if (revision !== state.revision) throw new Error('Records changed in another session. Reload and retry.');
-      const next = structuredClone(state);
+      const current = store ? await store.load() : { state };
+      const saved = current.state ?? empty();
+      if (revision !== saved.revision) throw new Error('Records changed in another session. Reload and retry.');
+      const next = structuredClone(saved);
       await apply(next);
       next.revision++;
-      await mkdir(dirname(path), { recursive: true });
-      const temp = path + '.pending';
-      await writeFile(temp, JSON.stringify(next, null, 2) + '\n', { mode: 0o600 });
-      await rename(temp, path);
+      if (store) {
+        await store.save(next, current.generation);
+      } else {
+        await mkdir(dirname(path), { recursive: true });
+        const temp = path + '.pending';
+        await writeFile(temp, JSON.stringify(next, null, 2) + '\n', { mode: 0o600 });
+        await rename(temp, path);
+      }
       state = next;
       return state;
     });
@@ -262,7 +289,7 @@ export async function openOperations({ file, replay, observedFor }) {
       }
       lookup(next.activities, input.id).archived = true;
     },
-    plan(next, input) {
+    async plan(next, input) {
       const date = dateKey(input.date);
       if (!['operational', 'replay'].includes(input.mode)) throw new Error('Choose a record type.');
       // Each activity runs at most once for a given date and record type.
@@ -279,8 +306,10 @@ export async function openOperations({ file, replay, observedFor }) {
         next.instances.push(row);
       }
       const rank = { high: 0, normal: 1, low: 2 };
+      const live = added.length && input.mode === 'operational' ? await liveFor?.(date) : null;
       for (const row of added.sort((a, b) => rank[a.activity.priority] - rank[b.activity.priority])) {
-        recommend(rows, row, input.mode === 'replay' && replay?.date === date ? replay : null, next.organisation.capacityKw);
+        recommend(rows, row, input.mode === 'replay' && replay?.date === date ? replay : null,
+          live, next.organisation.capacityKw);
       }
     },
     approve(next, input) {
@@ -342,6 +371,11 @@ export async function openOperations({ file, replay, observedFor }) {
   };
 
   return {
+    async refresh() {
+      if (!store) return;
+      const { state: latest } = await store.load();
+      if (latest && latest.revision >= state.revision) state = latest;
+    },
     view() {
       return { ...state, factor: inventoryFactor, replayDate: replay?.date ?? null, today: localToday(),
         instances: state.instances.map(row => ({

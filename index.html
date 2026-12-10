@@ -13,9 +13,9 @@
   <a class="brand" href="#overview"><span class="mark" aria-hidden="true">ϟ</span><span>GridWise <b>AI</b><small>ENERGY INTELLIGENCE</small></span></a>
   <nav aria-label="Workspace">
     <p class="eyebrow">Workspace</p>
-    <a href="#overview"><span aria-hidden="true">▦</span>Overview</a>
-    <a href="#optimiser"><span aria-hidden="true">⇄</span>Energy optimiser</a>
-    <a href="#models"><span aria-hidden="true">≋</span>Model insights</a>
+    <a href="#overview"><span aria-hidden="true">▦</span>Grid workspace</a>
+    <a href="#optimiser"><span aria-hidden="true">⇄</span>Pump planner</a>
+    <a href="#models"><span aria-hidden="true">≋</span>Methods & evidence</a>
     <a href="/operations"><span aria-hidden="true">▤</span>Operations</a>
   </nav>
   <div class="side-note"><span class="dot"></span><div>Sri Lanka grid<small>Research prototype</small></div></div>
@@ -26,12 +26,28 @@
     <div id="load-state" class="panel loading" role="status"><p id="load-message">Loading grid profiles…</p><button id="retry" class="secondary" hidden>Retry</button></div>
     <div id="app" hidden>
       <div class="pagehead">
-        <div><h1 id="page-title" tabindex="-1">Grid overview</h1><p id="page-description">Explore Sri Lanka's grid profile and find a better time to run flexible equipment.</p></div>
-        <label class="profile-control">Grid profile<select id="mode"></select></label>
+        <div><h1 id="page-title" tabindex="-1">Plan tomorrow’s pumping</h1><p id="page-description">Choose a lower-fossil operating window for a Sri Lankan facility while keeping the same pumping energy.</p></div>
+        <label class="profile-control">Replay or simulation<select id="mode"></select></label>
       </div>
       <section id="overview" class="view" aria-labelledby="page-title">
-        <div class="metrics" id="metrics"></div>
-        <div class="overview-grid">
+        <div class="overview-grid live-grid">
+          <article class="panel dispatch-brief">
+            <div class="panel-head"><div><p class="eyebrow">Day-ahead decision</p><h2 id="live-title">Tomorrow’s grid forecast</h2></div><span class="badge" id="forecast-kind">Checking</span></div>
+            <p id="forecast-summary" role="status">Checking the published dispatch plan and available model inputs.</p>
+            <div id="live-chart" class="live-chart" hidden></div>
+            <div class="axis-labels live-axis" id="live-axis" hidden><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+            <p id="live-preview" class="live-preview" hidden></p>
+            <div class="button-group"><a class="button" href="#optimiser" id="plan-live">Plan a pumping run <span aria-hidden="true">↗</span></a><a class="subtle-link" href="#models">How the forecast works</a></div>
+          </article>
+          <article class="panel feeds">
+            <div class="panel-head"><div><h2>Live API feeds</h2><p id="feeds-checked" role="status">Checking sources…</p></div><button type="button" class="secondary compact" id="refresh-feeds">Refresh</button></div>
+            <ul class="feed-list" id="live-feeds" aria-label="Provider status"></ul>
+          </article>
+        </div>
+        <section class="evidence-block" aria-labelledby="replay-heading">
+          <header class="section-head"><div><h2 id="replay-heading">Forecast evidence</h2><p>Compare a dated prediction against what the grid actually reported.</p></div><a class="subtle-link" href="#models">View model evaluation</a></header>
+          <div class="metrics" id="metrics"></div>
+          <div class="overview-grid">
           <article class="panel">
             <div class="panel-head"><div><h2 id="signal-title">Hourly grid profile</h2><p id="profile"></p></div><span class="badge" id="profile-kind"></span></div>
             <div id="legend" class="legend"></div>
@@ -41,13 +57,13 @@
             <details class="values"><summary>View hourly data table</summary><div class="table-wrap" id="hour-table"></div></details>
           </article>
           <article class="panel opportunity">
-            <p class="eyebrow accent">Flexible load planning</p>
-            <h2>Operating opportunity</h2>
-            <p>Compare a continuous pumping run against the usual schedule.</p>
+            <h2>Replay decision</h2>
+            <p>See how the proposed shift compares with the usual run and the observed grid mix.</p>
             <div id="opportunity" aria-live="polite"></div>
             <a class="button" href="#optimiser">Review schedule <span aria-hidden="true">↗</span></a>
           </article>
-        </div>
+          </div>
+        </section>
       </section>
       <section id="optimiser" class="view" aria-labelledby="page-title" hidden>
         <div class="optimiser-grid">
@@ -68,35 +84,46 @@
                 <label>Latest finish (SLST)<select name="deadline" data-first="1" data-last="24" data-default="21"></select></label>
                 <label>Usual start (SLST)<select name="baseline" data-first="0" data-last="23" data-default="17"></select></label>
               </div>
-              <button type="submit">Compare schedules <span aria-hidden="true">→</span></button>
-              <button id="check-tomorrow" type="button" class="secondary">Check tomorrow’s live data</button>
+              <div class="button-group">
+                <button id="check-tomorrow" type="button">Plan tomorrow <span aria-hidden="true">→</span></button>
+                <button type="submit" class="secondary">Run replay or simulation</button>
+              </div>
             </form>
           </article>
           <article class="panel">
-            <h2>Schedule comparison</h2>
+            <h2>Replay or simulated comparison</h2>
             <p id="schedule-context"></p>
             <div id="result" aria-live="polite"></div>
             <p class="operator">Confirm tank reserves and equipment availability before making an operational change.</p>
           </article>
-          <article class="panel" id="live-planner" hidden>
+          <article class="panel live-planner" id="live-planner" hidden>
             <h2>Tomorrow’s pumping plan</h2>
             <div id="live-result" aria-live="polite"></div>
-            <p>GridWise uses PUCSL’s published plan when it covers the operating window. Otherwise it checks whether a weather-aware forecast supports a schedule change.</p>
+            <p>Confirm tank reserves and equipment availability before acting on this plan.</p>
             <p><a href="https://gendata.pucsl.gov.lk/home">PUCSL dispatch and storage</a> ·
               <a href="https://open-meteo.com/en/docs/ecmwf-api">ECMWF forecast via Open-Meteo</a></p>
           </article>
         </div>
       </section>
       <section id="models" class="view" aria-labelledby="page-title" hidden>
-        <div class="model-grid">
-          <article class="panel"><h2>Data and provenance</h2>
-            <p>PUCSL dispatch reports supply hourly fossil share from reported coal and oil generation divided by reported total generation. Coverage of behind-the-meter sources and publication latency remain unverified.</p>
-            <p>Replay dates refer to archived dispatch. The simulation uses an illustrative 24-hour intensity profile.</p>
-            <a href="https://www.pucsl.gov.lk/daily-generation-reports-2/">PUCSL daily generation reports ↗</a>
+        <div class="method-grid">
+          <article class="panel"><h2>Forecast the grid mix</h2>
+            <p>Use the published PUCSL plan when it covers the job. Otherwise, a ridge regression forecasts hourly fossil share from recent dispatch, ECMWF solar and wind, and reservoir storage.</p>
+            <p class="formula">(Coal MW + oil MW) ÷ reported generation MW</p>
+            <p>The model estimates the hourly share of reported generation. It doesn’t forecast a plant’s output or carbon intensity directly.</p>
           </article>
-          <article class="panel"><h2>Interpreting the outcome</h2>
-            <p>Replay comparisons measure fossil-weighted electricity in kWh. The simulator estimates kg CO₂ by applying hourly intensity to the same electricity use in both schedules.</p>
-            <p>Realised avoided emissions depend on which generation responds to a load shift. Replay model errors summarise held-out days.</p>
+          <article class="panel"><h2>Choose a feasible window</h2>
+            <p>Gemini extracts the job constraints for operator review. GridWise scores every continuous run between the earliest start and latest finish, keeping pump power and runtime fixed.</p>
+            <p class="formula">Σ hourly kWh × predicted fossil share</p>
+            <p>Without a published plan, both models must predict more than 4 kWh of benefit per 100 kWh pumped. Otherwise, keep the usual window when feasible.</p>
+          </article>
+          <article class="panel"><h2>Review CO₂ and approval</h2>
+            <p>In simulation, apply hourly intensity to the same pumping energy in both schedules.</p>
+            <p class="formula">Σ hourly kWh × g CO₂/kWh ÷ 1,000</p>
+            <p>Private Operations uses tomorrow’s recommendation to plan eligible jobs, then records operator approval and completed kWh.</p>
+            <p id="inventory-example"></p>
+            <p>A fixed grid-average factor gives equal-energy schedules the same inventory. Verified avoided emissions require a marginal grid estimate.</p>
+            <button class="secondary" id="run-co2" type="button">Open CO₂ simulation</button>
           </article>
         </div>
         <article class="panel evaluation">
@@ -106,6 +133,7 @@
         <article class="panel evaluation">
           <h2>Weather and storage backtest</h2><p id="evaluation-context"></p>
           <p id="decision-note" hidden></p>
+          <p id="fallback-note" hidden></p>
           <div class="table-wrap" id="evaluation-table"></div>
           <p>The experimental models use regional wind and radiation proxies from ECMWF runs and dated PUCSL storage readings. Exact availability of these inputs at decision time remains unverified.</p>
         </article>

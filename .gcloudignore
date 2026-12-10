@@ -1,0 +1,11 @@
+.gcloudignore
+.git
+.gitignore
+.env*
+node_modules/
+data/operations-local.json*
+data/raw/
+data/research/dispatch-study/
+**/*.xlsx
+GridWise-demo.webm
+GridWise-source.zip

@@ -6,7 +6,8 @@ import { scenario, schedule } from './schedule.mjs';
 import { loadForecast } from './forecast.mjs';
 import { conservativeDecision } from './decision-policy.mjs';
 import { getLiveSnapshot, getObservedDispatch, planPump } from './live-data.mjs';
-import { openOperations, reportCsv } from './operations.mjs';
+import { inventoryFactor, openOperations, reportCsv } from './operations.mjs';
+import { cloudOperationsStore, googleRequest } from './google-cloud.mjs';
 
 try {
   process.loadEnvFile(fileURLToPath(new URL('./.env', import.meta.url)));
@@ -16,6 +17,14 @@ try {
 
 const model = process.env.GEMINI_MODEL ?? 'gemini-3.5-flash-lite';
 const apiKey = process.env.GEMINI_API_KEY;
+const vertexProject = process.env.GRIDWISE_VERTEX_PROJECT;
+const cloudRun = Boolean(process.env.K_SERVICE);
+const publicDemo = process.env.GRIDWISE_PUBLIC_DEMO === '1';
+const operationsBucket = process.env.GRIDWISE_OPERATIONS_BUCKET;
+const geminiConfigured = Boolean(apiKey || vertexProject);
+if (cloudRun && !publicDemo && !operationsBucket) throw new Error('Set GRIDWISE_OPERATIONS_BUCKET for Cloud Run operations storage.');
+const examplePrompt = 'Run a 25 kW pump for four consecutive hours. It usually starts at 17:00. The tank reserve allows a start from 07:00 and the job must finish by 21:00.';
+let demoExtraction;
 const fields = {
   powerKw: { type: 'number', description: 'Equipment power in kW' },
   duration: { type: 'integer', description: 'Continuous required operating hours' },
@@ -25,15 +34,18 @@ const fields = {
 };
 
 async function gemini(request, instructions, schema) {
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+  const requestGemini = vertexProject ? googleRequest : fetch;
+  const modelPath = encodeURIComponent(model);
+  const response = await requestGemini(vertexProject ?
+    `https://aiplatform.googleapis.com/v1/projects/${encodeURIComponent(vertexProject)}/locations/global/publishers/google/models/${modelPath}:generateContent` :
+    `https://generativelanguage.googleapis.com/v1beta/models/${modelPath}:generateContent`,
     {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+      headers: { 'Content-Type': 'application/json', ...(vertexProject ? {} : { 'x-goog-api-key': apiKey }) },
       signal: AbortSignal.timeout(15000),
       body: JSON.stringify({
-        system_instruction: { parts: [{ text: instructions }] },
-        contents: [{ parts: [{ text: request }] }],
+        systemInstruction: { parts: [{ text: instructions }] },
+        contents: [{ role: 'user', parts: [{ text: request }] }],
         generationConfig: {
           responseMimeType: 'application/json',
           responseJsonSchema: schema,
@@ -51,7 +63,7 @@ const nullableSchema = definitions => ({ type: 'object',
   required: Object.keys(definitions),
 });
 async function interpret(request) {
-  const input = await gemini(request, 'Extract only explicitly provided constraints for one continuous same-day job. Convert exact whole-hour times to the 24-hour clock. Leave missing, ambiguous or unsupported fields null. Never invent values.', nullableSchema(fields));
+  const input = await gemini(request, 'Extract only explicitly provided constraints for one continuous same-day job. Return exact whole-hour times as integer hours on the 24-hour clock, for example 17:00 is 17. Leave missing, ambiguous or unsupported fields null. Never invent values.', nullableSchema(fields));
   schedule(input);
   return input;
 }
@@ -61,7 +73,8 @@ const activityFields = {
   continuous: { type: 'boolean' }, measuredKwh: { type: 'number' }, missing: { type: 'string' },
 };
 
-const html = await readFile(new URL('./index.html', import.meta.url));
+const page = await readFile(new URL('./index.html', import.meta.url), 'utf8');
+const html = publicDemo ? page.replace(/^.*<a href="\/operations">.*<\/a>\r?\n/m, '') : page;
 const assets = new Map(await Promise.all([
   ['/dashboard.css', 'text/css'],
   ['/dashboard.mjs', 'text/javascript'],
@@ -88,7 +101,10 @@ try {
     benchmarks: [{ test: { mae: candidate.test.maePp } }] };
   weatherSummary = { splits: report.splits, models: report.models.map(({ name, test }) => ({
     name, mae: test.maePp, meanChange: test.meanChangeKwh, improved: test.improved, worsened: test.worsened,
-  })) };
+  })), fallback: report.liveFallback ? {
+    days: report.liveFallback.days, shifted: report.liveFallback.shifted, improved: report.liveFallback.improved,
+    worsened: report.liveFallback.worsened, meanChange: report.liveFallback.meanChangeKwh,
+  } : null };
 } catch (error) {
   if (error.code !== 'ENOENT') console.error('Weather backtest unavailable:', error.message);
 }
@@ -121,31 +137,61 @@ for (const [file, source] of [
     if (error.code !== 'ENOENT') console.error('Operations dispatch archive unavailable:', error.message);
   }
 }
-const operations = await openOperations({
+const operations = publicDemo ? null : await openOperations({
   file: process.env.GRIDWISE_OPERATIONS_FILE,
+  store: operationsBucket ? cloudOperationsStore(operationsBucket) : undefined,
   replay: guardedReplay ? { ...guardedReplay,
     id: 'paired-replay-v1-' + createHash('sha256')
       .update(JSON.stringify([guardedReplay.date, guardedReplay.shares, guardedReplay.agreementShares, guardedReplay.thresholdPp]))
       .digest('hex').slice(0, 16),
     holdoutMaePp: guardedReplay.benchmarks[0].test.mae } : null,
   observedFor: date => archived.get(date) ?? getObservedDispatch(date),
+  liveFor: async date => {
+    const tomorrow = new Date(Date.now() + 19_800_000 + 86_400_000).toISOString().slice(0, 10);
+    if (date !== tomorrow) return null;
+    try {
+      const snapshot = await getLiveSnapshot();
+      return snapshot.date === date ? snapshot : null;
+    } catch {
+      return null;
+    }
+  },
 });
 
 createServer(async (request, response) => {
   const url = new URL(request.url, 'http://localhost');
+  if (publicDemo && (url.pathname === '/operations' || url.pathname === '/operations-ui.mjs' ||
+      url.pathname === '/api/operations' || url.pathname.startsWith('/api/operations/'))) {
+    return send(response, 404, { error: 'Operations records require the private team deployment.' });
+  }
   if (request.method === 'GET' && request.url === '/') {
     response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     return response.end(html);
   }
   if (request.method === 'GET' && request.url === '/config') {
     return send(response, 200, { scenario, forecast, weatherReplay, weatherSummary, guardedReplay, followupSummary,
-      geminiConfigured: Boolean(apiKey) });
+      geminiConfigured, publicDemo, inventoryFactor });
+  }
+  if (request.method === 'GET' && url.pathname === '/live-status') {
+    try {
+      const { plan, fallbackForecast, ...sources } = await getLiveSnapshot();
+      const prediction = plan ? { source: 'pucsl-plan', shares: plan } :
+        fallbackForecast?.primary ? { source: 'weather-fallback', shares: fallbackForecast.primary,
+          dispatchDates: fallbackForecast.dispatchDates, reservoirDate: fallbackForecast.reservoirDate } : null;
+      return send(response, 200, { ...sources, prediction, fallbackReason: fallbackForecast?.reason });
+    } catch {
+      return send(response, 503, { error: 'The live data check did not complete. Try refreshing.' });
+    }
   }
   if (request.method === 'GET' && url.pathname === '/api/operations') {
-    return send(response, 200, { ...operations.view(), geminiConfigured: Boolean(apiKey) });
+    try {
+      await operations.refresh();
+      return send(response, 200, { ...operations.view(), geminiConfigured });
+    } catch (error) { return send(response, 503, { error: error.message }); }
   }
   if (request.method === 'GET' && ['/api/operations/report', '/api/operations/csv'].includes(url.pathname)) {
     try {
+      await operations.refresh();
       const report = operations.report(Object.fromEntries(url.searchParams));
       if (url.pathname.endsWith('/csv')) {
         response.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8',
@@ -164,8 +210,8 @@ createServer(async (request, response) => {
     '/api/operations/interpret', '/api/operations/insight'].includes(request.url)) {
     return send(response, 404, { error: 'Route unavailable.' });
   }
-  if (request.headers.origin && request.headers.origin !== `http://${request.headers.host}`) {
-    return send(response, 403, { error: 'Open the local GridWise application to use this endpoint.' });
+  if (request.headers.origin && request.headers.origin !== `${cloudRun ? 'https' : 'http'}://${request.headers.host}`) {
+    return send(response, 403, { error: 'Open GridWise to use this endpoint.' });
   }
   try {
     let body = '';
@@ -178,16 +224,17 @@ createServer(async (request, response) => {
     }
     const input = JSON.parse(body);
     if (request.url === '/api/operations') {
-      return send(response, 200, { ...await operations.change(input), geminiConfigured: Boolean(apiKey) });
+      return send(response, 200, { ...await operations.change(input), geminiConfigured });
     }
     if (request.url === '/api/operations/interpret') {
-      if (!apiKey) return send(response, 503, { error: 'Gemini requires a server API key.' });
+      if (!geminiConfigured) return send(response, 503, { error: 'Gemini is not configured on the server.' });
       if (typeof input.text !== 'string' || !input.text.trim() || input.text.length > 1200) throw new Error('Describe one activity in up to 1,200 characters.');
       const result = await gemini(input.text, 'Extract explicitly supplied details for one activity. Leave missing or ambiguous fields null and list them in missing. Recurrence must be once, weekdays or daily when supported by the text. Times must be exact whole hours, dates ISO yyyy-mm-dd. Measured kWh must be explicitly metered. Supply flexible and continuous only when stated. Never invent values.', nullableSchema(activityFields));
       return send(response, 200, result);
     }
     if (request.url === '/api/operations/insight') {
-      if (!apiKey) return send(response, 503, { error: 'Gemini requires a server API key.' });
+      if (!geminiConfigured) return send(response, 503, { error: 'Gemini is not configured on the server.' });
+      await operations.refresh();
       const report = operations.report(input);
       if (!report.completed) throw new Error('Complete a run before requesting a report interpretation.');
       const largest = [...report.byActivity].sort((a, b) => b.recordedKwh - a.recordedKwh)[0];
@@ -238,11 +285,16 @@ createServer(async (request, response) => {
       }
       return send(response, 200, schedule(input, scenario, 0.001, input.showAlternatives === true));
     }
-    if (!apiKey) return send(response, 503, { error: 'Gemini requires a server API key.' });
+    if (!geminiConfigured) return send(response, 503, { error: 'Gemini is not configured on the server.' });
     if (typeof input.text !== 'string' || !input.text.trim() || input.text.length > 1200) {
       return send(response, 400, { error: 'Enter an operating request up to 1,200 characters.' });
     }
     try {
+      if (publicDemo) {
+        if (input.text.trim() !== examplePrompt) return send(response, 403, { error: 'Use the supplied example in the public demo.' });
+        demoExtraction ??= interpret(examplePrompt).catch(error => { demoExtraction = undefined; throw error; });
+        return send(response, 200, await demoExtraction);
+      }
       return send(response, 200, await interpret(input.text));
     } catch (error) {
       if (error.message.startsWith('Gemini returned HTTP')) {
@@ -256,6 +308,7 @@ createServer(async (request, response) => {
   } catch (error) {
     return send(response, 400, { error: error instanceof SyntaxError ? 'Invalid JSON.' : error.message });
   }
-}).listen(Number(process.env.PORT ?? 4173), '127.0.0.1', () => {
-  console.log(`GridWise AI · http://127.0.0.1:${process.env.PORT ?? 4173}`);
+}).listen(Number(process.env.PORT ?? 4173), cloudRun ? '0.0.0.0' : '127.0.0.1', () => {
+  const port = process.env.PORT ?? 4173;
+  console.log(cloudRun ? `GridWise AI listening on port ${port}` : `GridWise AI · http://127.0.0.1:${port}`);
 });

@@ -17,9 +17,9 @@ const element = (tag, text, className) => {
   return node;
 };
 const views = {
-  overview: ['Overview', 'Grid overview', 'Explore the grid profile and find a better time to run flexible equipment.'],
-  optimiser: ['Energy optimiser', 'Energy optimiser', 'Compare feasible pumping windows and their estimated outcomes.'],
-  models: ['Model insights', 'Data and model insights', 'Review the source data, model performance and limits of the estimates.'],
+  overview: ['Grid workspace', 'Plan tomorrow’s pumping', 'Choose a lower-fossil operating window for a Sri Lankan facility while keeping the same pumping energy.'],
+  optimiser: ['Pump planner', 'Plan a pumping run', 'Enter the operating limits, then compare tomorrow’s windows with your usual schedule.'],
+  models: ['Methods & evidence', 'How GridWise makes a decision', 'Review the inputs, calculations, and observed outcomes behind each recommendation.'],
 };
 let config;
 let selected;
@@ -54,7 +54,10 @@ function route(focus = false) {
     $('#page-title').focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }
-  if (view === 'overview') drawChart();
+  if (view === 'overview') {
+    drawChart();
+    if (config) refreshFeeds();
+  }
 }
 window.addEventListener('hashchange', () => route(true));
 
@@ -85,6 +88,13 @@ function table(headers, rows) {
 }
 
 function populateEvidence() {
+  if (config.inventoryFactor) {
+    const { kgCo2PerKwh, year, url } = config.inventoryFactor;
+    const source = element('a', 'SLSEA ' + year);
+    source.href = url;
+    $('#inventory-example').replaceChildren(document.createTextNode('Inventory example: 100 kWh × ' +
+      kgCo2PerKwh.toFixed(4) + ' kg CO₂/kWh = ' + (100 * kgCo2PerKwh).toFixed(2) + ' kg CO₂ using '), source, '.');
+  }
   const followup = config.followupSummary;
   if (followup?.march.length) {
     $('#followup').hidden = false;
@@ -130,6 +140,13 @@ function populateEvidence() {
         signed(threshold.meanChange) + ' kWh per job, and worsened days fell from ' + baseline.worsened +
         ' to ' + threshold.worsened + ' on this holdout.';
       $('#decision-note').hidden = false;
+    }
+    const policy = summary.fallback;
+    if (policy) {
+      $('#fallback-note').textContent = 'The live fallback policy moved ' + policy.shifted + ' of ' + policy.days +
+        ' held-out runs. Observed fossil-weighted use improved on ' + policy.improved + ' and worsened on ' +
+        policy.worsened + '. Average change across all runs was ' + signed(policy.meanChange) + ' kWh per 100 kWh job.';
+      $('#fallback-note').hidden = false;
     }
   }
 }
@@ -204,6 +221,12 @@ function drawChart() {
   const x = value => left + value / 24 * (right - left);
   const y = value => bottom - value / selected.max * (bottom - top);
   const svg = svgElement('svg', { viewBox: [0, 0, width, height].join(' '), role: 'img', 'aria-labelledby': 'signal-title', 'aria-describedby': 'profile' });
+  const definitions = svgElement('defs', {});
+  const gradient = svgElement('linearGradient', { id: 'chart-fill', x2: 0, y2: 1, gradientUnits: 'objectBoundingBox' });
+  gradient.append(svgElement('stop', { offset: 0, 'stop-color': '#a794ee', 'stop-opacity': .24 }),
+    svgElement('stop', { offset: 1, 'stop-color': '#a794ee', 'stop-opacity': .01 }));
+  definitions.append(gradient);
+  svg.append(definitions);
   svg.append(svgElement('text', { x: 0, y: 12 }, selected.unit));
   for (const ratio of [0, .25, .5, .75, 1]) {
     const value = selected.max * ratio;
@@ -224,6 +247,9 @@ function drawChart() {
   svg.append(svgElement('line', { id: 'crosshair', y1: top, y2: bottom, class: 'chart-axis' }));
   for (const series of selected.series) {
     const points = series.values.map((value, index) => x(index) + ',' + y(value)).join(' ');
+    if (series.style === 'estimated') svg.append(svgElement('polygon', {
+      points: x(0) + ',' + bottom + ' ' + points + ' ' + x(23) + ',' + bottom, fill: 'url(#chart-fill)',
+    }));
     svg.append(svgElement('polyline', { points, class: 'series ' + series.style }));
   }
   const markers = selected.series.map(series => {
@@ -336,6 +362,12 @@ function renderSchedule(input, option) {
     result.append(element('p', 'The observed replay reverses the forecast benefit.', 'warning'));
   }
   if (!replay) result.append(element('p', 'The simulated change uses average intensity as a proxy. Actual avoided emissions depend on marginal generation.'));
+  const calculation = element('details', undefined, 'values');
+  calculation.append(element('summary', 'Show the calculation'),
+    element('p', input.powerKw + ' kW × ' + input.duration + ' hours = ' + option.energyKwh.toFixed(1) + ' kWh in either window.'),
+    element('p', replay ? 'For each window, multiply its hourly energy use by hourly fossil share and add the results.' :
+      'For each window, multiply hourly kWh by the simulated g CO₂/kWh and add the results, then divide by 1,000.'));
+  result.append(calculation);
   const alternatives = option.candidates?.filter(candidate => candidate.start !== option.start && candidate.start !== input.baseline).slice(0, 3);
   if (alternatives?.length) {
     const details = element('details', undefined, 'values');
@@ -369,6 +401,110 @@ const liveResult = $('#live-result');
 const liveClock = new Intl.DateTimeFormat('en-GB', {
   dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Colombo',
 });
+const feedButton = $('#refresh-feeds');
+let feedRequest;
+let lastFeedCheck = 0;
+function feedRow(name, url, detail, status) {
+  const row = element('li', undefined, 'feed-row');
+  const description = element('div');
+  const provider = element('a', name);
+  provider.href = url;
+  provider.target = '_blank';
+  provider.rel = 'noopener';
+  description.append(provider, element('small', detail));
+  row.append(description, element('span', status, 'feed-state ' + status.toLowerCase()));
+  return row;
+}
+function renderFeeds(data) {
+  const weatherUrl = 'https://open-meteo.com/en/docs/ecmwf-api';
+  const pucslUrl = 'https://gendata.pucsl.gov.lk/home';
+  const checked = new Date(data.checkedAt);
+  const actualDelay = checked - new Date(data.actualLatestAt);
+  const reservoirDelay = Date.parse(data.date) - Date.parse(data.reservoir?.date);
+  $('#feeds-checked').textContent = 'Checked ' + liveClock.format(checked) + ' SLST · checks every 2 min';
+  $('#live-feeds').replaceChildren(
+    feedRow('ECMWF weather', weatherUrl, data.weather ?
+      data.weather.map(site => site.region + ' ' + site.meanWindMs.toFixed(1) + ' m/s').join(' · ') + ' mean 100 m wind' : 'No complete forecast returned',
+    data.weather ? 'Available' : 'Unavailable'),
+    feedRow('PUCSL actual dispatch', pucslUrl, data.actualLatestAt ?
+      liveClock.format(new Date(data.actualLatestAt)) + ' SLST' + (data.actualMix ?
+        ' · ' + (data.actualMix.fossilShare * 100).toFixed(1) + '% fossil share of ' + Math.round(data.actualMix.totalMw) + ' MW' : '') :
+      'No recent observation returned',
+    data.actualLatestAt ? actualDelay <= 6 * 3600000 ? 'Available' : 'Delayed' : 'Unavailable'),
+    feedRow('PUCSL reservoir storage', pucslUrl, data.reservoir ?
+      data.reservoir.storageGwh.toFixed(1) + ' GWh · ' + dateLabel(data.reservoir.date) : 'No complete reading returned',
+    data.reservoir ? reservoirDelay <= 3 * 86400000 ? 'Available' : 'Delayed' : 'Unavailable'),
+    feedRow('PUCSL day-ahead plan', pucslUrl, data.planStatus,
+      data.prediction?.source === 'pucsl-plan' ? 'Available' : 'Pending'),
+  );
+  $('#live-title').textContent = 'Tomorrow’s grid forecast · ' + dateLabel(data.date);
+  const prediction = data.prediction;
+  const chart = $('#live-chart');
+  chart.hidden = $('#live-axis').hidden = !prediction;
+  if (!prediction) {
+    $('#forecast-kind').textContent = 'Awaiting inputs';
+    $('#forecast-summary').textContent = data.fallbackReason ??
+      'The next-day grid forecast is waiting for the published plan or complete weather-aware model inputs.';
+    return;
+  }
+  const fallback = prediction.source === 'weather-fallback';
+  $('#forecast-kind').textContent = fallback ? 'Model forecast' : 'Published plan';
+  $('#forecast-summary').textContent = fallback ?
+    'Predicted fossil share using live weather, dispatch through ' + dateLabel(prediction.dispatchDates[0]) +
+      ' and reservoir storage from ' + dateLabel(prediction.reservoirDate) + '.' :
+    'Hourly fossil share derived from PUCSL’s published dispatch plan.';
+  chart.setAttribute('aria-label', 'Tomorrow’s hourly fossil generation share in percent, Sri Lanka time');
+  chart.replaceChildren(...prediction.shares.map((share, index) => {
+    const known = Number.isFinite(share);
+    const bar = element('span', undefined, known ? '' : 'missing');
+    bar.style.setProperty('--fraction', known ? share * 100 + '%' : '0%');
+    bar.title = time(index) + ' · ' + (known ? (share * 100).toFixed(1) + '% fossil share' : 'No coverage');
+    bar.setAttribute('aria-label', bar.title);
+    bar.setAttribute('role', 'img');
+    return bar;
+  }));
+}
+
+function refreshFeeds(force = false) {
+  if (feedRequest || (!force && Date.now() - lastFeedCheck < 120000)) return;
+  feedButton.disabled = true;
+  $('#feeds-checked').textContent = 'Checking source APIs…';
+  const preview = $('#live-preview');
+  const version = formVersion;
+  preview.hidden = true;
+  feedRequest = requestJson('/live-status').then(async data => {
+    renderFeeds(data);
+    if (version !== formVersion || awaitingReview || !form.checkValidity()) return;
+    const job = Object.fromEntries([...new FormData(form)].map(([key, value]) => [key, Number(value)]));
+    const result = await requestJson('/tomorrow', job).catch(() => null);
+    if (!result) return;
+    const { date, decision } = result;
+    if (date !== data.date || version !== formVersion || decision.start === null) return;
+    const hours = time(decision.start) + '–' + time(decision.start + job.duration) + ' SLST';
+    const note = decision.status === 'planned' ? signed(decision.change) + ' kWh estimated fossil-weighted use' :
+      'Usual window retained';
+    preview.replaceChildren(element('strong', hours), document.createTextNode(' · ' + (job.powerKw * job.duration).toFixed(0) + ' kWh run · ' + note));
+    preview.hidden = false;
+  }).catch(error => {
+    $('#feeds-checked').textContent = error.message;
+    $('#forecast-kind').textContent = 'Check failed';
+    $('#live-chart').hidden = $('#live-axis').hidden = true;
+    $('#forecast-summary').textContent = 'The latest API check did not complete.';
+  }).finally(() => {
+    lastFeedCheck = Date.now();
+    feedButton.disabled = false;
+    feedRequest = undefined;
+  });
+}
+feedButton.addEventListener('click', () => refreshFeeds(true));
+window.setInterval(() => {
+  if (!document.hidden && !$('#overview').hidden && config) refreshFeeds();
+}, 30000);
+$('#run-co2').addEventListener('click', () => {
+  mode.value = 'scenario';
+  mode.dispatchEvent(new Event('change'));
+  location.hash = 'optimiser';
+});
 liveButton.addEventListener('click', async () => {
   if (!form.reportValidity()) return;
   const requestedForm = formVersion;
@@ -376,6 +512,7 @@ liveButton.addEventListener('click', async () => {
   liveButton.disabled = true;
   livePlanner.hidden = false;
   liveResult.textContent = 'Checking Open-Meteo and PUCSL…';
+  livePlanner.scrollIntoView({ block: 'nearest' });
   try {
     const data = await requestJson('/tomorrow', input);
     if (requestedForm !== formVersion) return;
@@ -411,7 +548,7 @@ liveButton.addEventListener('click', async () => {
     liveButton.disabled = false;
   }
 });
-form.addEventListener('input', () => { livePlanner.hidden = true; });
+form.addEventListener('input', () => { livePlanner.hidden = $('#live-preview').hidden = true; });
 
 form.addEventListener('submit', event => {
   event.preventDefault();
@@ -447,6 +584,7 @@ interpret.addEventListener('click', async () => {
     }
     clearSchedule();
     awaitingReview = true;
+    livePlanner.hidden = $('#live-preview').hidden = true;
     $('#gemini-status').textContent = 'Review the five extracted values, then select Compare schedules to confirm them.';
   } catch (error) {
     $('#gemini-status').textContent = error.message;
@@ -465,12 +603,14 @@ async function initialise() {
     if (config.forecast) mode.add(new Option('PUCSL historical replay', 'forecast'));
     if (config.weatherReplay) mode.add(new Option('Weather-aware backtest replay', 'weather'));
     if (config.guardedReplay) mode.add(new Option('March 2025 · cautious scheduling replay', 'guarded'));
-    mode.value = config.forecast ? 'forecast' : 'scenario';
+    mode.value = config.weatherReplay ? 'weather' : config.forecast ? 'forecast' : 'scenario';
     populateEvidence();
     interpret.disabled = !config.geminiConfigured;
+    $('#request').readOnly = config.publicDemo;
     $('#gemini-status').textContent = config.geminiConfigured
-      ? 'Gemini converts your description into editable operating requirements.'
-      : 'Gemini is unavailable until a server API key is configured. Enter requirements manually below.';
+      ? config.publicDemo ? 'Extract editable operating requirements from the supplied demo request.' :
+        'Gemini converts your description into editable operating requirements.'
+      : 'Gemini is unavailable. Enter requirements manually below.';
     $('#app').hidden = false;
     route();
     showProfile();
