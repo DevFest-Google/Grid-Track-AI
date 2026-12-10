@@ -23,8 +23,20 @@ const publicDemo = process.env.GRIDWISE_PUBLIC_DEMO === '1';
 const operationsBucket = process.env.GRIDWISE_OPERATIONS_BUCKET;
 const geminiConfigured = Boolean(apiKey || vertexProject);
 if (cloudRun && !publicDemo && !operationsBucket) throw new Error('Set GRIDWISE_OPERATIONS_BUCKET for Cloud Run operations storage.');
-const examplePrompt = 'Run a 25 kW pump for four consecutive hours. It usually starts at 17:00. The tank reserve allows a start from 07:00 and the job must finish by 21:00.';
-let demoExtraction;
+const publicRequests = [];
+const publicLimits = [[60_000, 6], [3_600_000, 60]];
+
+function publicRetryAfter(now = Date.now()) {
+  while (publicRequests.length && publicRequests[0] <= now - 3_600_000) publicRequests.shift();
+  let retryMs = 0;
+  for (const [windowMs, limit] of publicLimits) {
+    const oldestAllowed = publicRequests.at(-limit);
+    if (oldestAllowed !== undefined) retryMs = Math.max(retryMs, oldestAllowed + windowMs - now);
+  }
+  if (retryMs > 0) return Math.ceil(retryMs / 1000);
+  publicRequests.push(now);
+  return 0;
+}
 const fields = {
   powerKw: { type: 'number', description: 'Equipment power in kW' },
   duration: { type: 'integer', description: 'Continuous required operating hours' },
@@ -49,6 +61,7 @@ async function gemini(request, instructions, schema) {
         generationConfig: {
           responseMimeType: 'application/json',
           responseJsonSchema: schema,
+          ...(publicDemo ? { maxOutputTokens: 2048 } : {}),
         },
       }),
     },
@@ -300,9 +313,12 @@ createServer(async (request, response) => {
     }
     try {
       if (publicDemo) {
-        if (input.text.trim() !== examplePrompt) return send(response, 403, { error: 'Use the supplied example in the public demo.' });
-        demoExtraction ??= interpret(examplePrompt).catch(error => { demoExtraction = undefined; throw error; });
-        return send(response, 200, await demoExtraction);
+        const retry = publicRetryAfter();
+        if (retry) {
+          response.setHeader('Retry-After', String(retry));
+          return send(response, 429, { error: 'The demo has reached its Gemini request limit. Try again in ' +
+            retry + ' seconds or enter the requirements manually.' });
+        }
       }
       return send(response, 200, await interpret(input.text));
     } catch (error) {

@@ -818,9 +818,8 @@ async function initialise() {
     mode.value = config.weatherReplay ? 'weather' : config.forecast ? 'forecast' : 'scenario';
     populateEvidence();
     interpret.disabled = !config.geminiConfigured;
-    $('#request').readOnly = config.publicDemo;
     $('#gemini-status').textContent = config.geminiConfigured
-      ? config.publicDemo ? 'Extract editable operating requirements from the supplied demo request.' :
+      ? config.publicDemo ? 'Edit the example or enter your own pumping request. Use sample details in this public demo.' :
         'Gemini converts your description into editable operating requirements.'
       : 'Gemini is unavailable. Enter requirements manually below.';
     $('#app').hidden = false;
